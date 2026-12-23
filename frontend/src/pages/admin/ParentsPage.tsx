@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { parentApi } from '../../api/api';
 import type { Eleve, Parent } from '../../types';
 import { ActionsLigne } from '../../components/ActionsLigne';
@@ -7,12 +7,6 @@ import { ModaleFormulaire } from '../../components/ModaleFormulaire';
 export function ParentsPage() {
   const [parents, setParents] = useState<Parent[]>([]);
   const [enfantsParParent, setEnfantsParParent] = useState<Record<string, Eleve[]>>({});
-  const [form, setForm] = useState({
-    nom: '',
-    prenom: '',
-    telephone: '',
-  });
-  const [erreur, setErreur] = useState<string | null>(null);
   const [enEdition, setEnEdition] = useState<Parent | null>(null);
 
   const charger = async () => {
@@ -28,55 +22,12 @@ export function ParentsPage() {
     charger();
   }, []);
 
-  const onSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setErreur(null);
-    try {
-      await parentApi.create(form);
-      setForm({ nom: '', prenom: '', telephone: '' });
-      charger();
-    } catch {
-      setErreur('Impossible de créer le parent (téléphone déjà utilisé ?)');
-    }
-  };
-
   return (
     <div>
       <h1>Parents</h1>
       <p className="hint-text">
-        Le rattachement parent ↔ enfant se fait au moment de l'inscription de l'élève
-        (page Élèves). Ce formulaire ne sert qu'à créer un parent sans enfant pour
-        l'instant.
+        Un parent est ajouté au moment de l'inscription de son enfant (page Élèves).
       </p>
-      <form className="card" onSubmit={onSubmit}>
-        <div className="form-inline">
-          <div className="form-row">
-            <label>Nom</label>
-            <input value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} required />
-          </div>
-          <div className="form-row">
-            <label>Prénom</label>
-            <input
-              value={form.prenom}
-              onChange={(e) => setForm({ ...form, prenom: e.target.value })}
-              required
-            />
-          </div>
-          <div className="form-row">
-            <label>Téléphone (ex : 07 07 12 34 56)</label>
-            <input
-              value={form.telephone}
-              onChange={(e) => setForm({ ...form, telephone: e.target.value })}
-              required
-            />
-          </div>
-          <button className="btn" type="submit">
-            Créer
-          </button>
-        </div>
-      </form>
-      {erreur && <p className="error-message">{erreur}</p>}
-
       <div className="card">
         <table>
           <thead>

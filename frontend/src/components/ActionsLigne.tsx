@@ -18,12 +18,13 @@ export function ActionsLigne({ cible, avertissement, onModifier, onSupprimer }: 
   return (
     <div className="actions-ligne">
       <button
-        className="btn secondary petit"
+        className="btn petit icone"
         type="button"
         aria-label={`Modifier ${cible}`}
+        title="Modifier"
         onClick={onModifier}
       >
-        Modifier
+        <Icon name="crayon" size={16} />
       </button>
       <button
         className="btn danger petit icone"

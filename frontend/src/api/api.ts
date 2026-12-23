@@ -119,8 +119,6 @@ export const eleveApi = {
 export const parentApi = {
   me: () => apiClient.get<Parent>('/parents/me').then((r) => r.data),
   findAll: () => apiClient.get<Parent[]>('/parents').then((r) => r.data),
-  create: (data: { nom: string; prenom: string; telephone: string }) =>
-    apiClient.post<Parent>('/parents', data).then((r) => r.data),
   update: (id: string, data: Pick<Parent, 'nom' | 'prenom' | 'telephone'>) =>
     apiClient.patch<Parent>(`/parents/${id}`, data).then((r) => r.data),
   remove: (id: string) => apiClient.delete(`/parents/${id}`).then(() => undefined),
