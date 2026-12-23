@@ -16,9 +16,9 @@ interface AuthContextValue {
   loading: boolean;
   isResponsableDeClasse: boolean;
   login: (email: string, password: string) => Promise<void>;
-  loginEleve: (matricule: string, dateNaissance: string) => Promise<void>;
+  loginEleve: (matricule: string) => Promise<void>;
   loginChef: (matricule: string, password: string) => Promise<void>;
-  loginParent: (telephone: string, nom: string) => Promise<void>;
+  loginSuiviParent: (matricule: string) => Promise<void>;
   logout: () => void;
   refreshProfile: () => Promise<void>;
 }
@@ -76,11 +76,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await appliquerConnexion(authUser, accessToken);
   };
 
-  const loginEleve = async (matricule: string, dateNaissance: string) => {
-    const { accessToken, user: authUser } = await authApi.loginEleve(
-      matricule,
-      dateNaissance,
-    );
+  const loginEleve = async (matricule: string) => {
+    const { accessToken, user: authUser } = await authApi.loginEleve(matricule);
     await appliquerConnexion(authUser, accessToken);
   };
 
@@ -92,10 +89,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await appliquerConnexion(authUser, accessToken);
   };
 
-  const loginParent = async (telephone: string, nom: string) => {
-    const { accessToken, user: authUser } = await authApi.loginParent(
-      telephone,
-      nom,
+  const loginSuiviParent = async (matricule: string) => {
+    const { accessToken, user: authUser } = await authApi.loginSuiviParent(
+      matricule,
     );
     await appliquerConnexion(authUser, accessToken);
   };
@@ -108,12 +104,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const isResponsableDeClasse = useMemo(() => {
-    if (!eleveProfile?.classe) return false;
+    // L'appel exige une session ouverte avec le code du chef.
+    if (user?.acces !== 'CHEF' || !eleveProfile?.classe) return false;
     return (
       eleveProfile.classe.chefId === eleveProfile.id ||
       eleveProfile.classe.sousChefId === eleveProfile.id
     );
-  }, [eleveProfile]);
+  }, [user, eleveProfile]);
 
   const refreshProfile = async () => {
     if (user) await chargerProfil(user);
@@ -130,7 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         loginEleve,
         loginChef,
-        loginParent,
+        loginSuiviParent,
         logout,
         refreshProfile,
       }}

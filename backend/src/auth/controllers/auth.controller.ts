@@ -28,7 +28,14 @@ export class AuthController {
   @UseGuards(LoginThrottleGuard)
   @Post('login/eleve')
   loginEleve(@Body() dto: LoginEleveDto) {
-    return this.eleveService.login(dto.matricule, dto.dateNaissance);
+    return this.eleveService.login(dto.matricule, 'ELEVE');
+  }
+
+  /** Un parent suit un enfant avec le matricule de celui-ci. */
+  @UseGuards(LoginThrottleGuard)
+  @Post('login/suivi-parent')
+  loginSuiviParent(@Body() dto: LoginEleveDto) {
+    return this.eleveService.login(dto.matricule, 'PARENT');
   }
 
   @UseGuards(LoginThrottleGuard)

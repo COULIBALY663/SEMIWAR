@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { messageErreur } from '../utils/messageErreur';
 import { ThemeToggle } from '../theme/ThemeToggle';
 
 type Profil = 'ELEVE' | 'CHEF' | 'PARENT';
@@ -9,31 +10,28 @@ const PROFILS: { id: Profil; titre: string; description: string }[] = [
   {
     id: 'ELEVE',
     titre: 'Je suis élève',
-    description: 'Connexion avec votre matricule et votre date de naissance.',
+    description: 'Connexion avec votre matricule.',
   },
   {
     id: 'CHEF',
     titre: 'Je suis chef ou sous-chef de classe',
     description:
-      "Connexion avec votre matricule et le mot de passe donné par l'administration.",
+      "Connexion avec votre matricule et le code à 4 chiffres donné par l'administration.",
   },
   {
     id: 'PARENT',
     titre: 'Je suis parent',
-    description: 'Connexion avec votre numéro de téléphone et votre nom.',
+    description: 'Connexion avec le matricule de votre enfant.',
   },
 ];
 
 export function LoginPage() {
-  const { loginEleve, loginChef, loginParent } = useAuth();
+  const { loginEleve, loginChef, loginSuiviParent } = useAuth();
   const navigate = useNavigate();
   const [profil, setProfil] = useState<Profil | null>(null);
 
   const [matricule, setMatricule] = useState('');
-  const [dateNaissance, setDateNaissance] = useState('');
   const [motDePasse, setMotDePasse] = useState('');
-  const [telephone, setTelephone] = useState('');
-  const [nom, setNom] = useState('');
 
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
@@ -49,15 +47,20 @@ export function LoginPage() {
     setEnCours(true);
     try {
       if (profil === 'PARENT') {
-        await loginParent(telephone, nom);
+        await loginSuiviParent(matricule.trim());
       } else if (profil === 'CHEF') {
-        await loginChef(matricule, motDePasse);
+        await loginChef(matricule.trim(), motDePasse.trim());
       } else {
-        await loginEleve(matricule, dateNaissance);
+        await loginEleve(matricule.trim());
       }
       navigate('/');
-    } catch {
-      setErreur('Identifiants incorrects');
+    } catch (err) {
+      setErreur(
+        messageErreur(
+          err,
+          profil === 'CHEF' ? 'Matricule ou code incorrect' : 'Matricule introuvable',
+        ),
+      );
     } finally {
       setEnCours(false);
     }
@@ -117,30 +120,6 @@ export function LoginPage() {
             <h2>{profilChoisi?.titre}</h2>
             <p className="login-subtitle">{profilChoisi?.description}</p>
 
-            {profil === 'PARENT' && (
-              <>
-                <div className="form-row">
-                  <label htmlFor="telephone">Numéro de téléphone</label>
-                  <input
-                    id="telephone"
-                    value={telephone}
-                    onChange={(e) => setTelephone(e.target.value)}
-                    required
-                    autoFocus
-                  />
-                </div>
-                <div className="form-row">
-                  <label htmlFor="nomFamille">Nom de famille</label>
-                  <input
-                    id="nomFamille"
-                    value={nom}
-                    onChange={(e) => setNom(e.target.value)}
-                    required
-                  />
-                </div>
-              </>
-            )}
-
             {profil === 'CHEF' && (
               <>
                 <div className="form-row">
@@ -154,10 +133,11 @@ export function LoginPage() {
                   />
                 </div>
                 <div className="form-row">
-                  <label htmlFor="motDePasse">Mot de passe</label>
+                  <label htmlFor="motDePasse">Code à 4 chiffres</label>
                   <input
                     id="motDePasse"
                     type="password"
+                    inputMode="numeric"
                     value={motDePasse}
                     onChange={(e) => setMotDePasse(e.target.value)}
                     required
@@ -166,29 +146,19 @@ export function LoginPage() {
               </>
             )}
 
-            {profil === 'ELEVE' && (
-              <>
-                <div className="form-row">
-                  <label htmlFor="matricule">Matricule</label>
-                  <input
-                    id="matricule"
-                    value={matricule}
-                    onChange={(e) => setMatricule(e.target.value)}
-                    required
-                    autoFocus
-                  />
-                </div>
-                <div className="form-row">
-                  <label htmlFor="dateNaissance">Date de naissance</label>
-                  <input
-                    id="dateNaissance"
-                    type="date"
-                    value={dateNaissance}
-                    onChange={(e) => setDateNaissance(e.target.value)}
-                    required
-                  />
-                </div>
-              </>
+            {(profil === 'ELEVE' || profil === 'PARENT') && (
+              <div className="form-row">
+                <label htmlFor="matricule">
+                  {profil === 'PARENT' ? 'Matricule de votre enfant' : 'Matricule'}
+                </label>
+                <input
+                  id="matricule"
+                  value={matricule}
+                  onChange={(e) => setMatricule(e.target.value)}
+                  required
+                  autoFocus
+                />
+              </div>
             )}
 
             {erreur && <p className="error-message">{erreur}</p>}

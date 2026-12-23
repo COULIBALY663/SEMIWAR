@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { classeApi, eleveApi } from '../../api/api';
-import type { Classe, Eleve, NiveauClasse } from '../../types';
+import type { Classe, Eleve, NiveauClasse, Parent } from '../../types';
 import { ImportElevesExcel } from '../../components/ImportElevesExcel';
 import { exporterEleves } from '../../utils/exporterEleves';
 import { ActionsLigne } from '../../components/ActionsLigne';
@@ -19,12 +19,19 @@ const FORM_VIDE = {
   parentTelephone: '',
 };
 
+const PARENT_VIDE = { nom: '', prenom: '', telephone: '' };
+
 export function ElevesPage() {
   const [eleves, setEleves] = useState<Eleve[]>([]);
   const [classes, setClasses] = useState<Classe[]>([]);
   const [form, setForm] = useState(FORM_VIDE);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enEdition, setEnEdition] = useState<Eleve | null>(null);
+  const [parentsEleve, setParentsEleve] = useState<{ eleveId: string; parents: Parent[] } | null>(
+    null,
+  );
+  const [nouveauParent, setNouveauParent] = useState(PARENT_VIDE);
+  const parentSaisi = Object.values(nouveauParent).some((v) => v !== '');
 
   const [erreurExport, setErreurExport] = useState(false);
   const [filtreClasseId, setFiltreClasseId] = useState('');
@@ -89,6 +96,16 @@ export function ElevesPage() {
     });
   }, [eleves, classes, filtreClasseId, filtreNiveau, filtreMatricule]);
 
+  const ouvrirEdition = (eleve: Eleve) => {
+    setNouveauParent(PARENT_VIDE);
+    setParentsEleve(null);
+    setEnEdition(eleve);
+    eleveApi
+      .parents(eleve.id)
+      .then((parents) => setParentsEleve({ eleveId: eleve.id, parents }))
+      .catch(() => setParentsEleve(null));
+  };
+
   const exporter = async () => {
     setErreurExport(false);
     const portee = filtreClasseId ? classeNom(filtreClasseId) : filtreNiveau;
@@ -147,7 +164,7 @@ export function ElevesPage() {
         </div>
         <div className="form-inline">
           <div className="form-row">
-            <label>Date de naissance (sert d'identifiant de connexion)</label>
+            <label>Date de naissance</label>
             <input
               type="date"
               value={form.dateNaissance}
@@ -281,7 +298,7 @@ export function ElevesPage() {
                   <ActionsLigne
                     cible={`l'élève ${e.prenom} ${e.nom}`}
                     avertissement="Son compte de connexion et ses liens avec ses parents seront aussi supprimés."
-                    onModifier={() => setEnEdition(e)}
+                    onModifier={() => ouvrirEdition(e)}
                     onSupprimer={async () => {
                       await eleveApi.remove(e.id);
                       await charger();
@@ -314,6 +331,7 @@ export function ElevesPage() {
               dateNaissance: enEdition.dateNaissance,
               classeId: enEdition.classeId,
             });
+            if (parentSaisi) await eleveApi.ajouterParent(enEdition.id, nouveauParent);
             await charger();
           }}
         >
@@ -370,9 +388,46 @@ export function ElevesPage() {
             </select>
           </div>
           <p className="hint-text">
-            Le matricule et la date de naissance servent à la connexion de l'élève. Un
-            chef ou sous-chef qui change de classe perd son poste.
+            Le matricule sert à la connexion de l'élève et de ses parents. Un chef ou
+            sous-chef qui change de classe perd son poste.
           </p>
+          <fieldset className="groupe-champs">
+            <legend>Ajouter un parent (facultatif)</legend>
+            {parentsEleve?.eleveId === enEdition.id && (
+              <p className="hint-text">
+                {parentsEleve.parents.length > 0
+                  ? `Déjà relié à : ${parentsEleve.parents.map((p) => `${p.prenom} ${p.nom} (${p.telephone})`).join(', ')}.`
+                  : "Aucun parent relié : aucun SMS d'absence ne peut être envoyé."}
+              </p>
+            )}
+            <div className="form-row">
+              <label htmlFor="nouveau-parent-nom">Nom du parent</label>
+              <input
+                id="nouveau-parent-nom"
+                value={nouveauParent.nom}
+                onChange={(e) => setNouveauParent({ ...nouveauParent, nom: e.target.value })}
+                required={parentSaisi}
+              />
+            </div>
+            <div className="form-row">
+              <label htmlFor="nouveau-parent-prenom">Prénom du parent</label>
+              <input
+                id="nouveau-parent-prenom"
+                value={nouveauParent.prenom}
+                onChange={(e) => setNouveauParent({ ...nouveauParent, prenom: e.target.value })}
+                required={parentSaisi}
+              />
+            </div>
+            <div className="form-row">
+              <label htmlFor="nouveau-parent-telephone">Téléphone du parent</label>
+              <input
+                id="nouveau-parent-telephone"
+                value={nouveauParent.telephone}
+                onChange={(e) => setNouveauParent({ ...nouveauParent, telephone: e.target.value })}
+                required={parentSaisi}
+              />
+            </div>
+          </fieldset>
         </ModaleFormulaire>
       )}
     </div>

@@ -96,7 +96,7 @@ export function ClasseDetailPage() {
         motDePasse,
       });
     } catch {
-      setErreurResponsable('Impossible de réinitialiser le mot de passe');
+      setErreurResponsable('Impossible de réinitialiser le code');
     }
   };
 
@@ -137,8 +137,8 @@ export function ClasseDetailPage() {
         <h3>Chef et sous-chef de classe</h3>
         <p className="hint-text">
           Une classe a exactement deux responsables : un chef et un sous-chef, occupés
-          par deux élèves différents. Chacun se connecte avec son matricule et un mot
-          de passe généré par l'administration — visible une seule fois ci-dessous.
+          par deux élèves différents. Chacun se connecte avec son matricule et un code à
+          4 chiffres généré par l'administration, visible une seule fois ci-dessous.
         </p>
 
         {identifiantsAffiches && (
@@ -147,7 +147,7 @@ export function ClasseDetailPage() {
             <p style={{ margin: '0.5rem 0' }}>
               Matricule : <code>{identifiantsAffiches.matricule}</code>
               <br />
-              Mot de passe : <code>{identifiantsAffiches.motDePasse}</code>
+              Code : <code>{identifiantsAffiches.motDePasse}</code>
             </p>
             <p className="hint-text" style={{ margin: 0 }}>
               Notez-le et transmettez-le maintenant : il ne sera plus jamais affiché.
@@ -186,7 +186,7 @@ export function ClasseDetailPage() {
               type="button"
               onClick={() => reinitialiserMotDePasse(classe.chefId)}
             >
-              Réinitialiser son mot de passe
+              Réinitialiser son code
             </button>
           )}
         </div>
@@ -215,7 +215,7 @@ export function ClasseDetailPage() {
               type="button"
               onClick={() => reinitialiserMotDePasse(classe.sousChefId)}
             >
-              Réinitialiser son mot de passe
+              Réinitialiser son code
             </button>
           )}
         </div>

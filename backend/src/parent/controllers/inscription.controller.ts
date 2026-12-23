@@ -1,5 +1,13 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { ParentService } from '../service/parent.service';
+import { CreateParentDto } from '../dto/create-parent.dto';
 import { InscrireEleveDto } from '../dto/inscrire-eleve.dto';
 import { ImporterElevesDto } from '../dto/importer-eleves.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -27,5 +35,15 @@ export class InscriptionController {
   @Post('import')
   importer(@Body() dto: ImporterElevesDto) {
     return this.parentService.importerEleves(dto);
+  }
+
+  @Get(':id/parents')
+  parents(@Param('id') id: string) {
+    return this.parentService.findParentsEleve(id);
+  }
+
+  @Post(':id/parents')
+  ajouterParent(@Param('id') id: string, @Body() dto: CreateParentDto) {
+    return this.parentService.ajouterParentEleve(id, dto);
   }
 }

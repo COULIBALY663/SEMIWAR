@@ -124,6 +124,38 @@ export class ParentService {
     return this.parentRepository.findEnfants(parentId);
   }
 
+  async findParentsEleve(eleveId: string): Promise<Parent[]> {
+    await this.eleveService.findOneOrFail(eleveId);
+    return this.parentRepository.findParentsByEleveId(eleveId);
+  }
+
+  /**
+   * Rattache un parent à un élève déjà inscrit. Un numéro connu désigne le
+   * parent existant, à condition que le nom corresponde : sinon les SMS
+   * partiraient à la mauvaise personne.
+   */
+  async ajouterParentEleve(
+    eleveId: string,
+    dto: CreateParentDto,
+  ): Promise<Parent> {
+    await this.eleveService.findOneOrFail(eleveId);
+    const existants = await this.parentRepository.findByTelephone(
+      dto.telephone,
+    );
+    const existant = existants.find(
+      (p) => p.nom.trim().toLowerCase() === dto.nom.trim().toLowerCase(),
+    );
+    if (existants.length && !existant) {
+      const { prenom, nom } = existants[0];
+      throw new BadRequestException(
+        `Ce téléphone appartient déjà au parent ${prenom} ${nom}`,
+      );
+    }
+    const parent = existant ?? (await this.create(dto));
+    await this.lierEnfant(parent.id, eleveId);
+    return parent;
+  }
+
   /**
    * Inscrit un élève et, si les informations sont fournies, son parent en
    * une seule opération : le parent est réutilisé s'il existe déjà avec ce

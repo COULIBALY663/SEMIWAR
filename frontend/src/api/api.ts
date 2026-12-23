@@ -23,11 +23,17 @@ export const authApi = {
         password,
       })
       .then((r) => r.data),
-  loginEleve: (matricule: string, dateNaissance: string) =>
+  loginEleve: (matricule: string) =>
     apiClient
       .post<{ accessToken: string; user: AuthUser }>('/auth/login/eleve', {
         matricule,
-        dateNaissance,
+      })
+      .then((r) => r.data),
+  /** Suivi d'un enfant par son parent, avec le matricule de l'enfant. */
+  loginSuiviParent: (matricule: string) =>
+    apiClient
+      .post<{ accessToken: string; user: AuthUser }>('/auth/login/suivi-parent', {
+        matricule,
       })
       .then((r) => r.data),
   loginChef: (matricule: string, password: string) =>
@@ -35,13 +41,6 @@ export const authApi = {
       .post<{ accessToken: string; user: AuthUser }>('/auth/login/chef', {
         matricule,
         password,
-      })
-      .then((r) => r.data),
-  loginParent: (telephone: string, nom: string) =>
-    apiClient
-      .post<{ accessToken: string; user: AuthUser }>('/auth/login/parent', {
-        telephone,
-        nom,
       })
       .then((r) => r.data),
   me: () => apiClient.get<AuthUser>('/auth/me').then((r) => r.data),
@@ -110,6 +109,11 @@ export const eleveApi = {
   update: (id: string, data: Pick<Eleve, 'nom' | 'prenom' | 'matricule' | 'dateNaissance' | 'classeId'>) =>
     apiClient.patch<Eleve>(`/eleves/${id}`, data).then((r) => r.data),
   remove: (id: string) => apiClient.delete(`/eleves/${id}`).then(() => undefined),
+  parents: (id: string) =>
+    apiClient.get<Parent[]>(`/eleves/${id}/parents`).then((r) => r.data),
+  /** Crée le parent (ou réutilise celui qui a ce téléphone) et le relie à l'élève. */
+  ajouterParent: (id: string, data: { nom: string; prenom: string; telephone: string }) =>
+    apiClient.post<Parent>(`/eleves/${id}/parents`, data).then((r) => r.data),
   reinitialiserMotDePasse: (id: string) =>
     apiClient
       .post<{ motDePasse: string }>(`/eleves/${id}/reinitialiser-mot-de-passe`)

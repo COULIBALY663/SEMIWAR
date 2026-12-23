@@ -5,7 +5,7 @@ import { UpdateClasseDto } from '../dto/update-classe.dto';
 import { AffecterResponsableDto } from '../dto/affecter-responsable.dto';
 import { EleveRepository } from '../../eleve/repository/eleve.repository';
 import { AuthService } from '../../auth/service/auth.service';
-import { genererMotDePasseLisible } from '../../common/utils/generer-mot-de-passe';
+import { genererCodeChef } from '../../common/utils/generer-mot-de-passe';
 import { Classe } from '../entity/classe.entity';
 
 @Injectable()
@@ -86,9 +86,8 @@ export class ClasseService {
 
   /**
    * Affecte un élève au poste de chef ou sous-chef. Un mot de passe est
-   * généré à cette occasion pour ce poste (identifiant matricule + mot de
-   * passe, plus robuste que matricule+date de naissance vu les droits
-   * supplémentaires du rôle) : seul l'administrateur le voit, une seule
+   * généré à cette occasion pour ce poste (matricule + code à 4
+   * chiffres, nécessaire vu les droits supplémentaires du rôle) : seul l'administrateur le voit, une seule
    * fois, dans la réponse de cet appel.
    */
   async affecterResponsable(
@@ -121,7 +120,7 @@ export class ClasseService {
     }
     await this.classeRepository.save(classe);
 
-    const motDePasse = genererMotDePasseLisible();
+    const motDePasse = genererCodeChef();
     await this.authService.redefinirMotDePasse(eleve.userId, motDePasse);
 
     const classeMiseAJour = await this.findOneOrFail(classeId);

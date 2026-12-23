@@ -14,12 +14,13 @@ import { MarquerAbsencesDto } from '../dto/marquer-absences.dto';
 import { ValiderAppelDto } from '../dto/valider-appel.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
+import { SessionChefGuard } from '../../common/guards/session-chef.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Role } from '../../common/enums/role.enum';
 import type { AuthenticatedUser } from '../../auth/service/auth.service';
 
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, SessionChefGuard)
 @Controller('appels')
 export class AppelController {
   constructor(private readonly appelService: AppelService) {}

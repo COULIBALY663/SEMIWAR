@@ -113,7 +113,7 @@ export function ParentsPage() {
             />
           </div>
           <p className="hint-text">
-            Le nom et le téléphone servent à la connexion du parent.
+            Les SMS d'absence sont envoyés à ce numéro.
           </p>
         </ModaleFormulaire>
       )}

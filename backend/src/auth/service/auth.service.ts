@@ -5,16 +5,21 @@ import { UserRepository } from '../repository/user.repository';
 import { Role } from '../../common/enums/role.enum';
 import { User } from '../entity/user.entity';
 
+/** Façon dont une session élève a été ouverte ; seul CHEF exige un code. */
+export type AccesEleve = 'ELEVE' | 'PARENT' | 'CHEF';
+
 export interface AuthenticatedUser {
   userId: string;
   email: string;
   role: Role;
+  acces?: AccesEleve;
 }
 
 export interface JwtPayload {
   sub: string;
   email: string;
   role: Role;
+  acces?: AccesEleve;
 }
 
 const SALT_ROUNDS = 10;
@@ -59,12 +64,13 @@ export class AuthService {
    */
   async loginAvecMotDePasse(userId: string, password: string) {
     const user = await this.userRepository.findById(userId);
-    return this.authentifierParMotDePasse(user, password);
+    return this.authentifierParMotDePasse(user, password, 'CHEF');
   }
 
   private async authentifierParMotDePasse(
     user: User | null,
     password: string,
+    acces?: AccesEleve,
   ) {
     if (!user || !user.actif) {
       throw new UnauthorizedException('Identifiants invalides');
@@ -73,7 +79,7 @@ export class AuthService {
     if (!passwordMatches) {
       throw new UnauthorizedException('Identifiants invalides');
     }
-    return this.buildAuthResponse(user);
+    return this.buildAuthResponse(user, acces);
   }
 
   /**
@@ -93,25 +99,26 @@ export class AuthService {
 
   /**
    * Émet un token pour un compte identifié autrement que par mot de passe
-   * (ex: élève via matricule+date de naissance, parent via téléphone+nom).
+   * (ex: élève via matricule, parent via téléphone+nom).
    */
-  async issueTokenForUserId(userId: string) {
+  async issueTokenForUserId(userId: string, acces?: AccesEleve) {
     const user = await this.userRepository.findById(userId);
     if (!user || !user.actif) {
       throw new UnauthorizedException('Identifiants invalides');
     }
-    return this.buildAuthResponse(user);
+    return this.buildAuthResponse(user, acces);
   }
 
-  private buildAuthResponse(user: User) {
+  private buildAuthResponse(user: User, acces?: AccesEleve) {
     const payload: JwtPayload = {
       sub: user.id,
       email: user.email,
       role: user.role,
+      acces,
     };
     return {
       accessToken: this.jwtService.sign(payload),
-      user: { id: user.id, email: user.email, role: user.role },
+      user: { id: user.id, email: user.email, role: user.role, acces },
     };
   }
 }

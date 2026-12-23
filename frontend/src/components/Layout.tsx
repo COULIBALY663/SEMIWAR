@@ -25,7 +25,9 @@ export function Layout() {
         <nav>
           {user?.role === 'ELEVE' && (
             <>
-              <NavLink to="/eleve">Mon assiduité</NavLink>
+              <NavLink to="/eleve">
+                {user.acces === 'PARENT' ? 'Suivi de mon enfant' : 'Mon assiduité'}
+              </NavLink>
               {isResponsableDeClasse && (
                 <NavLink to="/chef">Espace Chef de Classe</NavLink>
               )}
@@ -38,7 +40,7 @@ export function Layout() {
         <ThemeToggle />
         {user && (
           <button className="btn secondary" onClick={seDeconnecter}>
-            Déconnexion ({user.email})
+            Déconnexion{user.acces ? '' : ` (${user.email})`}
           </button>
         )}
       </header>

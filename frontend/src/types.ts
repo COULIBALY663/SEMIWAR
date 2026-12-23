@@ -4,6 +4,8 @@ export interface AuthUser {
   userId: string;
   email: string;
   role: Role;
+  /** Façon dont une session élève a été ouverte. */
+  acces?: 'ELEVE' | 'PARENT' | 'CHEF';
 }
 
 export type NiveauClasse = 'BT1' | 'BT2' | 'BT3';

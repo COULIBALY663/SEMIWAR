@@ -19,7 +19,7 @@ interface GrilleProps {
   actions?: (creneau: Creneau) => ReactNode;
 }
 
-/** Emploi du temps : une ligne par jour, une colonne par horaire. */
+/** Emploi du temps : une ligne par horaire, une colonne par jour. */
 export function EmploiDuTemps({ creneaux, actions }: GrilleProps) {
   if (creneaux.length === 0) {
     return <p className="hint-text">Aucun cours dans l'emploi du temps pour l'instant.</p>;
@@ -31,20 +31,20 @@ export function EmploiDuTemps({ creneaux, actions }: GrilleProps) {
       <table className="edt">
         <thead>
           <tr>
-            <th scope="col">Jour</th>
-            {horaires.map((h) => (
-              <th key={h} scope="col">
-                {h}
+            <th scope="col">Horaire</th>
+            {JOURS.map((jour) => (
+              <th key={jour.valeur} scope="col">
+                {jour.libelle}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {JOURS.map((jour) => (
-            <tr key={jour.valeur}>
-              <th scope="row">{jour.libelle}</th>
-              {horaires.map((h) => (
-                <td key={h}>
+          {horaires.map((h) => (
+            <tr key={h}>
+              <th scope="row">{h}</th>
+              {JOURS.map((jour) => (
+                <td key={jour.valeur}>
                   {creneaux
                     .filter((c) => c.jourSemaine === jour.valeur && horaire(c) === h)
                     .map((c) => (

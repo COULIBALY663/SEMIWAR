@@ -11,7 +11,7 @@ import { UpdateEleveDto } from '../dto/update-eleve.dto';
 import { AuthService } from '../../auth/service/auth.service';
 import { Role } from '../../common/enums/role.enum';
 import { Eleve } from '../entity/eleve.entity';
-import { genererMotDePasseLisible } from '../../common/utils/generer-mot-de-passe';
+import { genererCodeChef } from '../../common/utils/generer-mot-de-passe';
 
 @Injectable()
 export class EleveService {
@@ -70,19 +70,21 @@ export class EleveService {
     });
   }
 
-  /** Connexion élève : matricule + date de naissance, sans mot de passe. */
-  async login(matricule: string, dateNaissance: string) {
+  /**
+   * Consultation par matricule seul, par l'élève ou son parent. Cette session
+   * ne permet pas de faire l'appel (voir SessionChefGuard).
+   */
+  async login(matricule: string, acces: 'ELEVE' | 'PARENT') {
     const eleve = await this.eleveRepository.findByMatricule(matricule);
-    if (!eleve || eleve.dateNaissance !== dateNaissance) {
+    if (!eleve) {
       throw new UnauthorizedException('Identifiants invalides');
     }
-    return this.authService.issueTokenForUserId(eleve.userId);
+    return this.authService.issueTokenForUserId(eleve.userId, acces);
   }
 
   /**
-   * Connexion chef/sous-chef de classe : matricule + mot de passe défini
-   * par l'administrateur (identifiant plus robuste que matricule+date de
-   * naissance, cohérent avec les droits supplémentaires de ce rôle).
+   * Connexion chef/sous-chef de classe : matricule + code à 4 chiffres
+   * donné par l'administrateur, qui protège le droit de faire l'appel.
    */
   async loginAvecMotDePasse(matricule: string, password: string) {
     const eleve = await this.eleveRepository.findByMatricule(matricule);
@@ -100,7 +102,7 @@ export class EleveService {
    */
   async reinitialiserMotDePasse(id: string): Promise<string> {
     const eleve = await this.findOneOrFail(id);
-    const motDePasse = genererMotDePasseLisible();
+    const motDePasse = genererCodeChef();
     await this.authService.redefinirMotDePasse(eleve.userId, motDePasse);
     return motDePasse;
   }
