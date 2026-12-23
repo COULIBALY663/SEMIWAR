@@ -54,7 +54,9 @@ export class AuthService {
   }
 
   async login(email: string, password: string) {
-    const user = await this.userRepository.findByEmail(email);
+    const user =
+      (await this.userRepository.findByEmail(email)) ??
+      (await this.userRepository.findByEmailSansCasse(email));
     return this.authentifierParMotDePasse(user, password);
   }
 

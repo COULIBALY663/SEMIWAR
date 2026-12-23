@@ -6,6 +6,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from './entity/user.entity';
 import { UserRepository } from './repository/user.repository';
 import { AuthService } from './service/auth.service';
+import { AdminService } from './service/admin.service';
+import { AdminController } from './controllers/admin.controller';
 import { AuthController } from './controllers/auth.controller';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { LoginThrottleGuard } from '../common/guards/login-throttle.guard';
@@ -32,8 +34,14 @@ import { ParentModule } from '../parent/parent.module';
       }),
     }),
   ],
-  controllers: [AuthController],
-  providers: [UserRepository, AuthService, JwtStrategy, LoginThrottleGuard],
+  controllers: [AuthController, AdminController],
+  providers: [
+    UserRepository,
+    AuthService,
+    AdminService,
+    JwtStrategy,
+    LoginThrottleGuard,
+  ],
   exports: [UserRepository, AuthService, PassportModule],
 })
 export class AuthModule {}

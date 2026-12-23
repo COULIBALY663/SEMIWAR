@@ -29,6 +29,7 @@ const sections: { titre: string; liens: LienNav[] }[] = [
       { to: '/admin/parents', label: 'Parents', icon: 'parents' },
       { to: '/admin/matieres', label: 'Matières', icon: 'matieres' },
       { to: '/admin/trimestres', label: 'Trimestres', icon: 'trimestres' },
+      { to: '/admin/administrateurs', label: 'Administrateurs', icon: 'administrateurs' },
     ],
   },
 ];
@@ -42,6 +43,7 @@ const titres: { prefixe: string; titre: string }[] = [
   { prefixe: '/admin/trimestres', titre: 'Trimestres' },
   { prefixe: '/admin/statistiques', titre: 'Statistiques' },
   { prefixe: '/admin/signalements', titre: 'Signalements' },
+  { prefixe: '/admin/administrateurs', titre: 'Administrateurs' },
   { prefixe: '/admin/sms-logs', titre: 'Journal SMS' },
 ];
 

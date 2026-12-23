@@ -8,6 +8,13 @@ export interface AuthUser {
   acces?: 'ELEVE' | 'PARENT' | 'CHEF';
 }
 
+export interface Administrateur {
+  id: string;
+  email: string;
+  actif: boolean;
+  createdAt: string;
+}
+
 export type NiveauClasse = 'BT1' | 'BT2' | 'BT3';
 
 export interface Classe {

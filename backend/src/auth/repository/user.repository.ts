@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { ILike, Repository } from 'typeorm';
 import { User } from '../entity/user.entity';
 import { Role } from '../../common/enums/role.enum';
 
@@ -16,6 +16,17 @@ export class UserRepository {
 
   findByEmail(email: string): Promise<User | null> {
     return this.repo.findOne({ where: { email } });
+  }
+
+  /** Comparaison insensible à la casse (`%`, `_` et `\` sont échappés). */
+  findByEmailSansCasse(email: string): Promise<User | null> {
+    return this.repo.findOne({
+      where: { email: ILike(email.trim().replace(/[\\%_]/g, '\\$&')) },
+    });
+  }
+
+  findByRole(role: Role): Promise<User[]> {
+    return this.repo.find({ where: { role }, order: { createdAt: 'ASC' } });
   }
 
   async createUser(

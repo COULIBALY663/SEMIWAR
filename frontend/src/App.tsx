@@ -16,6 +16,7 @@ import { MatieresPage } from './pages/admin/MatieresPage';
 import { TrimestresPage } from './pages/admin/TrimestresPage';
 import { StatistiquesPage } from './pages/admin/StatistiquesPage';
 import { SignalementsPage } from './pages/admin/SignalementsPage';
+import { AdministrateursPage } from './pages/admin/AdministrateursPage';
 import { SmsLogsPage } from './pages/admin/SmsLogsPage';
 import { EspaceChefPage } from './pages/chef/EspaceChefPage';
 import { EspaceElevePage } from './pages/eleve/EspaceElevePage';
@@ -44,6 +45,7 @@ function App() {
                   <Route path="/admin/trimestres" element={<TrimestresPage />} />
                   <Route path="/admin/statistiques" element={<StatistiquesPage />} />
                   <Route path="/admin/signalements" element={<SignalementsPage />} />
+                  <Route path="/admin/administrateurs" element={<AdministrateursPage />} />
                   <Route path="/admin/sms-logs" element={<SmsLogsPage />} />
                 </Route>
 

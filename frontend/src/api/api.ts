@@ -1,5 +1,6 @@
 import { apiClient } from './client';
 import type {
+  Administrateur,
   Appel,
   AuthUser,
   Classe,
@@ -44,6 +45,17 @@ export const authApi = {
       })
       .then((r) => r.data),
   me: () => apiClient.get<AuthUser>('/auth/me').then((r) => r.data),
+};
+
+export const administrateurApi = {
+  findAll: () =>
+    apiClient.get<Administrateur[]>('/administrateurs').then((r) => r.data),
+  create: (data: { email: string; password: string }) =>
+    apiClient.post<Administrateur>('/administrateurs', data).then((r) => r.data),
+  changerStatut: (id: string, actif: boolean) =>
+    apiClient
+      .patch<Administrateur>(`/administrateurs/${id}/statut`, { actif })
+      .then((r) => r.data),
 };
 
 export const classeApi = {
