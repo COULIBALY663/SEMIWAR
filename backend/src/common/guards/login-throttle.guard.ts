@@ -6,6 +6,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 import type { Request } from 'express';
+import { normaliserTelephone } from '../utils/normaliser-telephone';
 
 interface Tentatives {
   count: number;
@@ -33,7 +34,11 @@ export class LoginThrottleGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<Request>();
     const body = (request.body ?? {}) as Record<string, unknown>;
     const identifiant = String(
-      body.email ?? body.matricule ?? body.telephone ?? '',
+      body.email ??
+        body.matricule ??
+        // Même clé quelle que soit l'écriture du numéro, sinon des espaces
+        // suffiraient à contourner la limite.
+        normaliserTelephone(String(body.telephone ?? '')),
     ).toLowerCase();
     const cle = `${request.ip}:${identifiant}`;
 

@@ -16,3 +16,20 @@ export function normaliserTelephone(
   }
   return `+${indicatifPays}${chiffres}`;
 }
+
+/**
+ * Toutes les suites de chiffres sous lesquelles un même numéro a pu être
+ * enregistré : "0707123456", "2250707123456" et "002250707123456".
+ */
+export function variantesTelephone(
+  telephone: string,
+  indicatifPays = '225',
+): string[] {
+  if (!/\d/.test(telephone)) return [];
+  const international = normaliserTelephone(telephone, indicatifPays).slice(1);
+  const variantes = [international, `00${international}`];
+  if (international.startsWith(indicatifPays)) {
+    variantes.push(international.slice(indicatifPays.length));
+  }
+  return variantes;
+}

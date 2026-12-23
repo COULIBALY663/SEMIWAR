@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Raw, Repository } from 'typeorm';
 import { Parent } from '../entity/parent.entity';
 import { EleveParent } from '../entity/eleve-parent.entity';
+import { variantesTelephone } from '../../common/utils/normaliser-telephone';
 import { User } from '../../auth/entity/user.entity';
 
 @Injectable()
@@ -25,8 +26,19 @@ export class ParentRepository {
     return this.repo.findOne({ where: { userId } });
   }
 
-  findByTelephone(telephone: string): Promise<Parent | null> {
-    return this.repo.findOne({ where: { telephone } });
+  /** Compare les chiffres seuls : espaces, tirets et indicatif sont ignorés. */
+  async findByTelephone(telephone: string): Promise<Parent[]> {
+    const variantes = variantesTelephone(telephone);
+    if (variantes.length === 0) return [];
+    return this.repo.find({
+      where: {
+        telephone: Raw(
+          (colonne) =>
+            `regexp_replace(${colonne}, '[^0-9]', '', 'g') IN (:...variantes)`,
+          { variantes },
+        ),
+      },
+    });
   }
 
   create(data: Partial<Parent>): Promise<Parent> {

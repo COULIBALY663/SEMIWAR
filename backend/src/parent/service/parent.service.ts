@@ -49,6 +49,9 @@ export class ParentService {
   }
 
   async create(dto: CreateParentDto): Promise<Parent> {
+    if ((await this.parentRepository.findByTelephone(dto.telephone)).length) {
+      throw new BadRequestException('Ce téléphone est déjà utilisé');
+    }
     const emailTechnique = this.emailTechnique(dto.telephone);
     const motDePasseTechnique = randomBytes(24).toString('hex');
     const user = await this.authService.createAccount(
@@ -69,9 +72,9 @@ export class ParentService {
     const telephone = dto.telephone ?? parent.telephone;
     const email = this.emailTechnique(telephone);
     if (telephone !== parent.telephone) {
-      const homonyme = await this.parentRepository.findByTelephone(telephone);
+      const homonymes = await this.parentRepository.findByTelephone(telephone);
       if (
-        homonyme ||
+        homonymes.some((p) => p.id !== id) ||
         (await this.authService.emailPrisParUnAutre(email, parent.userId))
       ) {
         throw new BadRequestException('Ce téléphone est déjà utilisé');
@@ -96,8 +99,11 @@ export class ParentService {
 
   /** Connexion parent : téléphone + nom de famille, sans mot de passe. */
   async login(telephone: string, nom: string) {
-    const parent = await this.parentRepository.findByTelephone(telephone);
-    if (!parent || parent.nom.trim().toLowerCase() !== nom.trim().toLowerCase()) {
+    const parents = await this.parentRepository.findByTelephone(telephone);
+    const parent = parents.find(
+      (p) => p.nom.trim().toLowerCase() === nom.trim().toLowerCase(),
+    );
+    if (!parent) {
       throw new UnauthorizedException('Identifiants invalides');
     }
     return this.authService.issueTokenForUserId(parent.userId);
@@ -127,7 +133,7 @@ export class ParentService {
     const eleve = await this.eleveService.create(dto);
 
     if (dto.parent) {
-      const parentExistant = await this.parentRepository.findByTelephone(
+      const [parentExistant] = await this.parentRepository.findByTelephone(
         dto.parent.telephone,
       );
       const parent = parentExistant ?? (await this.create(dto.parent));
