@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from './Icon';
 import { ModaleFormulaire } from './ModaleFormulaire';
 
 interface Props {
@@ -25,12 +26,13 @@ export function ActionsLigne({ cible, avertissement, onModifier, onSupprimer }: 
         Modifier
       </button>
       <button
-        className="btn danger petit"
+        className="btn danger petit icone"
         type="button"
         aria-label={`Supprimer ${cible}`}
+        title="Supprimer"
         onClick={() => setConfirmation(true)}
       >
-        Supprimer
+        <Icon name="corbeille" size={16} />
       </button>
       {confirmation && (
         <ModaleFormulaire

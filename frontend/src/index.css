@@ -660,6 +660,12 @@ a.stat-tile:hover {
   font-size: 0.78rem;
 }
 
+.btn.icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .actions-ligne {
   display: flex;
   gap: 0.4rem;
