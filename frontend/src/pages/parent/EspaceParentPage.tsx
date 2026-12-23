@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { statistiqueApi, trimestreApi } from '../../api/api';
 import { useAuth } from '../../auth/AuthContext';
+import { EmploiDuTempsClasse } from '../../components/EmploiDuTemps';
 import type { StatistiqueEleve, Trimestre } from '../../types';
 
 export function EspaceParentPage() {
@@ -26,6 +27,8 @@ export function EspaceParentPage() {
   }, [eleveId, trimestreId]);
 
   if (!parentProfile) return <p>Chargement...</p>;
+
+  const enfant = parentProfile.enfants?.find((e) => e.id === eleveId);
 
   return (
     <div>
@@ -73,6 +76,8 @@ export function EspaceParentPage() {
           </div>
         </div>
       )}
+
+      {enfant && <EmploiDuTempsClasse key={enfant.classeId} classeId={enfant.classeId} />}
     </div>
   );
 }

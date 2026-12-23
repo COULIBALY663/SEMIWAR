@@ -10,6 +10,7 @@ import {
 import type { Appel, Classe, Creneau, Eleve, JourSemaine, Matiere } from '../../types';
 import { messageErreur } from '../../utils/messageErreur';
 import { ActionsLigne } from '../../components/ActionsLigne';
+import { EmploiDuTemps } from '../../components/EmploiDuTemps';
 import { ModaleFormulaire } from '../../components/ModaleFormulaire';
 
 const JOURS: JourSemaine[] = [
@@ -282,43 +283,25 @@ export function ClasseDetailPage() {
           </button>
         </form>
         {erreurCreneau && <p className="error-message">{erreurCreneau}</p>}
-        <table>
-          <thead>
-            <tr>
-              <th>Jour</th>
-              <th>Horaire</th>
-              <th>Matière</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {creneaux.map((c) => (
-              <tr key={c.id}>
-                <td>{c.jourSemaine}</td>
-                <td>
-                  {c.heureDebut} - {c.heureFin}
-                </td>
-                <td>{c.matiere?.nom}</td>
-                <td>
-                  <ActionsLigne
-                    cible={`le créneau du ${c.jourSemaine} ${c.heureDebut.slice(0, 5)}`}
-                    onModifier={() => 
-                      setEnEdition({
-                        ...c,
-                        heureDebut: c.heureDebut.slice(0, 5),
-                        heureFin: c.heureFin.slice(0, 5),
-                      })
-                    }
-                    onSupprimer={async () => {
-                      await creneauApi.remove(c.id);
-                      await chargerCreneaux();
-                    }}
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <EmploiDuTemps
+          creneaux={creneaux}
+          actions={(c) => (
+            <ActionsLigne
+              cible={`le créneau du ${c.jourSemaine} ${c.heureDebut.slice(0, 5)}`}
+              onModifier={() =>
+                setEnEdition({
+                  ...c,
+                  heureDebut: c.heureDebut.slice(0, 5),
+                  heureFin: c.heureFin.slice(0, 5),
+                })
+              }
+              onSupprimer={async () => {
+                await creneauApi.remove(c.id);
+                await chargerCreneaux();
+              }}
+            />
+          )}
+        />
       </div>
 
       <div className="card">

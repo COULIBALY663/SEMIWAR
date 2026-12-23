@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { classeApi, eleveApi } from '../../api/api';
 import type { Classe, Eleve, NiveauClasse } from '../../types';
 import { ImportElevesExcel } from '../../components/ImportElevesExcel';
+import { exporterEleves } from '../../utils/exporterEleves';
 import { ActionsLigne } from '../../components/ActionsLigne';
 import { ModaleFormulaire } from '../../components/ModaleFormulaire';
 
@@ -25,6 +26,7 @@ export function ElevesPage() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [enEdition, setEnEdition] = useState<Eleve | null>(null);
 
+  const [erreurExport, setErreurExport] = useState(false);
   const [filtreClasseId, setFiltreClasseId] = useState('');
   const [filtreNiveau, setFiltreNiveau] = useState<NiveauClasse | ''>('');
   const [filtreMatricule, setFiltreMatricule] = useState('');
@@ -86,6 +88,17 @@ export function ElevesPage() {
       return true;
     });
   }, [eleves, classes, filtreClasseId, filtreNiveau, filtreMatricule]);
+
+  const exporter = async () => {
+    setErreurExport(false);
+    const portee = filtreClasseId ? classeNom(filtreClasseId) : filtreNiveau;
+    const suffixe = portee ? `-${portee.replace(/[^\p{L}\p{N}]+/gu, '-')}` : '';
+    try {
+      await exporterEleves(elevesFiltres, classeNom, `liste-eleves${suffixe}.xlsx`);
+    } catch {
+      setErreurExport(true);
+    }
+  };
 
   return (
     <div>
@@ -230,10 +243,21 @@ export function ElevesPage() {
       </div>
 
       <div className="card">
-        <h3>
-          Élèves ({elevesFiltres.length}
-          {elevesFiltres.length !== eleves.length ? ` / ${eleves.length}` : ''})
-        </h3>
+        <div className="carte-entete">
+          <h3>
+            Élèves ({elevesFiltres.length}
+            {elevesFiltres.length !== eleves.length ? ` / ${eleves.length}` : ''})
+          </h3>
+          <button
+            className="btn"
+            type="button"
+            onClick={exporter}
+            disabled={elevesFiltres.length === 0}
+          >
+            Exporter en Excel
+          </button>
+        </div>
+        {erreurExport && <p className="error-message">L'export Excel a échoué. Réessayez.</p>}
         <table>
           <thead>
             <tr>

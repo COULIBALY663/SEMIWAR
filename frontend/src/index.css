@@ -696,3 +696,58 @@ a.stat-tile:hover {
   gap: 0.6rem;
   margin-top: 1rem;
 }
+
+/* ---------- Emploi du temps ---------- */
+
+.edt-defilement {
+  overflow-x: auto;
+}
+
+.edt th,
+.edt td {
+  border: 1px solid var(--color-border);
+  text-align: center;
+  min-width: 110px;
+}
+
+.edt thead th {
+  background: var(--color-surface-alt);
+  white-space: nowrap;
+}
+
+.edt tbody th {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+}
+
+.edt tbody tr:last-child td {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.edt-cours {
+  padding: 0.4rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-light);
+}
+
+.edt-cours + .edt-cours {
+  margin-top: 0.4rem;
+}
+
+.edt-cours .actions-ligne {
+  justify-content: center;
+  margin-top: 0.4rem;
+}
+
+.carte-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.grid-cards + .card {
+  margin-top: 1.4rem;
+}

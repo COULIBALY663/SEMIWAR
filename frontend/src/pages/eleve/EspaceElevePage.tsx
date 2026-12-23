@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { statistiqueApi, trimestreApi } from '../../api/api';
 import { useAuth } from '../../auth/AuthContext';
+import { EmploiDuTempsClasse } from '../../components/EmploiDuTemps';
 import type { StatistiqueEleve, Trimestre } from '../../types';
 
 export function EspaceElevePage() {
@@ -60,6 +61,8 @@ export function EspaceElevePage() {
           </div>
         </div>
       )}
+
+      <EmploiDuTempsClasse key={eleveProfile.classeId} classeId={eleveProfile.classeId} />
     </div>
   );
 }
