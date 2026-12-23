@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { classeApi } from '../../api/api';
 import type { Classe, NiveauClasse } from '../../types';
+import { ActionsLigne } from '../../components/ActionsLigne';
+import { ModaleFormulaire } from '../../components/ModaleFormulaire';
 
 const NIVEAUX: NiveauClasse[] = ['BT1', 'BT2', 'BT3'];
 
@@ -10,6 +12,7 @@ export function ClassesPage() {
   const [niveau, setNiveau] = useState<NiveauClasse>('BT1');
   const [filiere, setFiliere] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
+  const [enEdition, setEnEdition] = useState<Classe | null>(null);
 
   const charger = () => classeApi.findAll().then(setClasses);
 
@@ -74,6 +77,7 @@ export function ClassesPage() {
               <th>Chef</th>
               <th>Sous-chef</th>
               <th></th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -87,11 +91,62 @@ export function ClassesPage() {
                 <td>
                   <Link to={`/admin/classes/${c.id}`}>Gérer</Link>
                 </td>
+                <td>
+                  <ActionsLigne
+                    cible={`la classe ${c.nom}`}
+                    onModifier={() => setEnEdition(c)}
+                    onSupprimer={async () => {
+                      await classeApi.remove(c.id);
+                      await charger();
+                    }}
+                  />
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+
+      {enEdition && (
+        <ModaleFormulaire
+          titre="Modifier la classe"
+          libelleAction="Enregistrer"
+          onFermer={() => setEnEdition(null)}
+          onValider={async () => {
+            await classeApi.update(enEdition.id, {
+              niveau: enEdition.niveau,
+              filiere: enEdition.filiere,
+            });
+            await charger();
+          }}
+        >
+          <div className="form-row">
+            <label htmlFor="edition-niveau">Niveau</label>
+            <select
+              id="edition-niveau"
+              value={enEdition.niveau}
+              onChange={(e) =>
+                setEnEdition({ ...enEdition, niveau: e.target.value as NiveauClasse })
+              }
+            >
+              {NIVEAUX.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="form-row">
+            <label htmlFor="edition-filiere">Filière</label>
+            <input
+              id="edition-filiere"
+              value={enEdition.filiere}
+              onChange={(e) => setEnEdition({ ...enEdition, filiere: e.target.value })}
+              required
+            />
+          </div>
+        </ModaleFormulaire>
+      )}
     </div>
   );
 }

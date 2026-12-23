@@ -652,3 +652,41 @@ a.stat-tile:hover {
     overflow-x: auto;
   }
 }
+
+/* ---------- Actions de ligne et fenêtres modales ---------- */
+
+.btn.petit {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.78rem;
+}
+
+.actions-ligne {
+  display: flex;
+  gap: 0.4rem;
+  justify-content: flex-end;
+}
+
+.modale {
+  width: min(460px, calc(100vw - 2rem));
+  padding: 1.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+}
+
+.modale::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.modale h3 {
+  margin-top: 0;
+}
+
+.modale-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}

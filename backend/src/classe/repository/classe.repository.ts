@@ -2,6 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Classe } from '../entity/classe.entity';
+import { Eleve } from '../../eleve/entity/eleve.entity';
+import { Creneau } from '../../creneau/entity/creneau.entity';
+import { Appel } from '../../appel/entity/appel.entity';
 import { NiveauClasse } from '../../common/enums/niveau-classe.enum';
 
 @Injectable()
@@ -67,5 +70,14 @@ export class ClasseRepository {
 
   async remove(classe: Classe): Promise<void> {
     await this.repo.remove(classe);
+  }
+
+  async compterUtilisations(classeId: string) {
+    const { manager } = this.repo;
+    return {
+      eleves: await manager.countBy(Eleve, { classeId }),
+      creneaux: await manager.countBy(Creneau, { classeId }),
+      appels: await manager.countBy(Appel, { classeId }),
+    };
   }
 }

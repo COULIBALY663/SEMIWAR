@@ -1,15 +1,4 @@
-import { IsOptional, IsString, IsUUID } from 'class-validator';
+import { PartialType } from '@nestjs/mapped-types';
+import { CreateEleveDto } from './create-eleve.dto';
 
-export class UpdateEleveDto {
-  @IsOptional()
-  @IsString()
-  nom?: string;
-
-  @IsOptional()
-  @IsString()
-  prenom?: string;
-
-  @IsOptional()
-  @IsUUID()
-  classeId?: string;
-}
+export class UpdateEleveDto extends PartialType(CreateEleveDto) {}

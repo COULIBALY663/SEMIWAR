@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { classeApi, eleveApi } from '../../api/api';
 import type { Classe, Eleve, NiveauClasse } from '../../types';
 import { ImportElevesExcel } from '../../components/ImportElevesExcel';
+import { ActionsLigne } from '../../components/ActionsLigne';
+import { ModaleFormulaire } from '../../components/ModaleFormulaire';
 
 const NIVEAUX: NiveauClasse[] = ['BT1', 'BT2', 'BT3'];
 
@@ -21,6 +23,7 @@ export function ElevesPage() {
   const [classes, setClasses] = useState<Classe[]>([]);
   const [form, setForm] = useState(FORM_VIDE);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [enEdition, setEnEdition] = useState<Eleve | null>(null);
 
   const [filtreClasseId, setFiltreClasseId] = useState('');
   const [filtreNiveau, setFiltreNiveau] = useState<NiveauClasse | ''>('');
@@ -239,6 +242,7 @@ export function ElevesPage() {
               <th>Prénom</th>
               <th>Date de naissance</th>
               <th>Classe</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -249,11 +253,22 @@ export function ElevesPage() {
                 <td>{e.prenom}</td>
                 <td>{e.dateNaissance}</td>
                 <td>{classeNom(e.classeId)}</td>
+                <td>
+                  <ActionsLigne
+                    cible={`l'élève ${e.prenom} ${e.nom}`}
+                    avertissement="Son compte de connexion et ses liens avec ses parents seront aussi supprimés."
+                    onModifier={() => setEnEdition(e)}
+                    onSupprimer={async () => {
+                      await eleveApi.remove(e.id);
+                      await charger();
+                    }}
+                  />
+                </td>
               </tr>
             ))}
             {elevesFiltres.length === 0 && (
               <tr>
-                <td colSpan={5} style={{ color: 'var(--color-text-muted)', textAlign: 'center' }}>
+                <td colSpan={6} style={{ color: 'var(--color-text-muted)', textAlign: 'center' }}>
                   Aucun élève ne correspond à ces filtres
                 </td>
               </tr>
@@ -261,6 +276,81 @@ export function ElevesPage() {
           </tbody>
         </table>
       </div>
+
+      {enEdition && (
+        <ModaleFormulaire
+          titre="Modifier l'élève"
+          libelleAction="Enregistrer"
+          onFermer={() => setEnEdition(null)}
+          onValider={async () => {
+            await eleveApi.update(enEdition.id, {
+              nom: enEdition.nom,
+              prenom: enEdition.prenom,
+              matricule: enEdition.matricule,
+              dateNaissance: enEdition.dateNaissance,
+              classeId: enEdition.classeId,
+            });
+            await charger();
+          }}
+        >
+          <div className="form-row">
+            <label htmlFor="edition-nom">Nom</label>
+            <input
+              id="edition-nom"
+              value={enEdition.nom}
+              onChange={(e) => setEnEdition({ ...enEdition, nom: e.target.value })}
+              required
+            />
+          </div>
+          <div className="form-row">
+            <label htmlFor="edition-prenom">Prénom</label>
+            <input
+              id="edition-prenom"
+              value={enEdition.prenom}
+              onChange={(e) => setEnEdition({ ...enEdition, prenom: e.target.value })}
+              required
+            />
+          </div>
+          <div className="form-row">
+            <label htmlFor="edition-matricule">Matricule</label>
+            <input
+              id="edition-matricule"
+              value={enEdition.matricule}
+              onChange={(e) => setEnEdition({ ...enEdition, matricule: e.target.value })}
+              required
+            />
+          </div>
+          <div className="form-row">
+            <label htmlFor="edition-dateNaissance">Date de naissance</label>
+            <input
+              id="edition-dateNaissance"
+              type="date"
+              value={enEdition.dateNaissance}
+              onChange={(e) => setEnEdition({ ...enEdition, dateNaissance: e.target.value })}
+              required
+            />
+          </div>
+          <div className="form-row">
+            <label htmlFor="edition-classe">Classe</label>
+            <select
+              id="edition-classe"
+              value={enEdition.classeId}
+              onChange={(e) => setEnEdition({ ...enEdition, classeId: e.target.value })}
+              required
+            >
+              {classes.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nom}
+                </option>
+              ))}
+            </select>
+          </div>
+          <p className="hint-text">
+            Le matricule et la date de naissance servent à la connexion de l'élève. Un
+            chef ou sous-chef qui change de classe perd son poste.
+          </p>
+        </ModaleFormulaire>
+      )}
     </div>
   );
 }

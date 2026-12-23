@@ -1,6 +1,16 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { TrimestreService } from '../service/trimestre.service';
 import { CreateTrimestreDto } from '../dto/create-trimestre.dto';
+import { UpdateTrimestreDto } from '../dto/update-trimestre.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -30,5 +40,17 @@ export class TrimestreController {
   @Post()
   create(@Body() dto: CreateTrimestreDto) {
     return this.trimestreService.create(dto);
+  }
+
+  @Roles(Role.ADMIN)
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() dto: UpdateTrimestreDto) {
+    return this.trimestreService.update(id, dto);
+  }
+
+  @Roles(Role.ADMIN)
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.trimestreService.remove(id);
   }
 }

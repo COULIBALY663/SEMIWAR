@@ -69,6 +69,18 @@ export class ClasseService {
 
   async remove(id: string): Promise<void> {
     const classe = await this.findOneOrFail(id);
+    const { eleves, creneaux, appels } =
+      await this.classeRepository.compterUtilisations(id);
+    if (eleves || creneaux || appels) {
+      const contenu = [
+        eleves && `${eleves} élève(s)`,
+        creneaux && `${creneaux} créneau(x)`,
+        appels && `${appels} appel(s)`,
+      ].filter(Boolean);
+      throw new BadRequestException(
+        `Impossible de supprimer cette classe : elle contient encore ${contenu.join(', ')}`,
+      );
+    }
     await this.classeRepository.remove(classe);
   }
 

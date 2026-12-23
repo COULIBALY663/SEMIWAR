@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -47,8 +48,12 @@ export class EleveService {
     return (await this.eleveRepository.findByMatricule(matricule)) !== null;
   }
 
+  private emailTechnique(matricule: string): string {
+    return `eleve-${matricule.toLowerCase().replace(/[^a-z0-9]+/g, '-')}@eleves.internal`;
+  }
+
   async create(dto: CreateEleveDto): Promise<Eleve> {
-    const emailTechnique = `eleve-${dto.matricule.toLowerCase().replace(/[^a-z0-9]+/g, '-')}@eleves.internal`;
+    const emailTechnique = this.emailTechnique(dto.matricule);
     const motDePasseTechnique = randomBytes(24).toString('hex');
     const user = await this.authService.createAccount(
       emailTechnique,
@@ -102,12 +107,38 @@ export class EleveService {
 
   async update(id: string, dto: UpdateEleveDto): Promise<Eleve> {
     const eleve = await this.findOneOrFail(id);
-    Object.assign(eleve, dto);
-    return this.eleveRepository.save(eleve);
+    const matricule = dto.matricule ?? eleve.matricule;
+    const email = this.emailTechnique(matricule);
+    if (matricule !== eleve.matricule) {
+      const homonyme = await this.eleveRepository.findByMatricule(matricule);
+      if (
+        homonyme ||
+        (await this.authService.emailPrisParUnAutre(email, eleve.userId))
+      ) {
+        throw new BadRequestException('Ce matricule est déjà utilisé');
+      }
+    }
+    await this.eleveRepository.update(
+      eleve,
+      {
+        nom: dto.nom ?? eleve.nom,
+        prenom: dto.prenom ?? eleve.prenom,
+        matricule,
+        dateNaissance: dto.dateNaissance ?? eleve.dateNaissance,
+        classeId: dto.classeId ?? eleve.classeId,
+      },
+      email,
+    );
+    return this.findOneOrFail(id);
   }
 
   async remove(id: string): Promise<void> {
     const eleve = await this.findOneOrFail(id);
+    if (await this.eleveRepository.aUnHistorique(id)) {
+      throw new BadRequestException(
+        "Impossible de supprimer cet élève : il figure déjà dans des appels ou des signalements, dont l'historique doit être conservé",
+      );
+    }
     await this.eleveRepository.remove(eleve);
   }
 }

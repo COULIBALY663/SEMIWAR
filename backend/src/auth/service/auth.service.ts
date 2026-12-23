@@ -43,6 +43,11 @@ export class AuthService {
     return this.userRepository.createUser(email, passwordHash, role);
   }
 
+  async emailPrisParUnAutre(email: string, userId: string): Promise<boolean> {
+    const user = await this.userRepository.findByEmail(email);
+    return user !== null && user.id !== userId;
+  }
+
   async login(email: string, password: string) {
     const user = await this.userRepository.findByEmail(email);
     return this.authentifierParMotDePasse(user, password);

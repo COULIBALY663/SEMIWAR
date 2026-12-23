@@ -8,6 +8,9 @@ import {
   matiereApi,
 } from '../../api/api';
 import type { Appel, Classe, Creneau, Eleve, JourSemaine, Matiere } from '../../types';
+import { messageErreur } from '../../utils/messageErreur';
+import { ActionsLigne } from '../../components/ActionsLigne';
+import { ModaleFormulaire } from '../../components/ModaleFormulaire';
 
 const JOURS: JourSemaine[] = [
   'LUNDI',
@@ -39,6 +42,8 @@ export function ClasseDetailPage() {
   const [jourSemaine, setJourSemaine] = useState<JourSemaine>('LUNDI');
   const [heureDebut, setHeureDebut] = useState('08:00');
   const [heureFin, setHeureFin] = useState('09:00');
+  const [erreurCreneau, setErreurCreneau] = useState<string | null>(null);
+  const [enEdition, setEnEdition] = useState<Creneau | null>(null);
 
   const charger = () => {
     if (!id) return;
@@ -94,17 +99,26 @@ export function ClasseDetailPage() {
     }
   };
 
+  const chargerCreneaux = async () => {
+    if (id) setCreneaux(await creneauApi.findByClasse(id));
+  };
+
   const creerCreneau = async (e: FormEvent) => {
     e.preventDefault();
     if (!id || !matiereId) return;
-    await creneauApi.create({
-      classeId: id,
-      matiereId,
-      jourSemaine,
-      heureDebut,
-      heureFin,
-    });
-    creneauApi.findByClasse(id).then(setCreneaux);
+    setErreurCreneau(null);
+    try {
+      await creneauApi.create({
+        classeId: id,
+        matiereId,
+        jourSemaine,
+        heureDebut,
+        heureFin,
+      });
+      await chargerCreneaux();
+    } catch (err) {
+      setErreurCreneau(messageErreur(err, "Impossible d'ajouter le créneau"));
+    }
   };
 
   if (!classe) return <p>Chargement...</p>;
@@ -267,12 +281,14 @@ export function ClasseDetailPage() {
             Ajouter le créneau
           </button>
         </form>
+        {erreurCreneau && <p className="error-message">{erreurCreneau}</p>}
         <table>
           <thead>
             <tr>
               <th>Jour</th>
               <th>Horaire</th>
               <th>Matière</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -283,6 +299,22 @@ export function ClasseDetailPage() {
                   {c.heureDebut} - {c.heureFin}
                 </td>
                 <td>{c.matiere?.nom}</td>
+                <td>
+                  <ActionsLigne
+                    cible={`le créneau du ${c.jourSemaine} ${c.heureDebut.slice(0, 5)}`}
+                    onModifier={() => 
+                      setEnEdition({
+                        ...c,
+                        heureDebut: c.heureDebut.slice(0, 5),
+                        heureFin: c.heureFin.slice(0, 5),
+                      })
+                    }
+                    onSupprimer={async () => {
+                      await creneauApi.remove(c.id);
+                      await chargerCreneaux();
+                    }}
+                  />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -312,6 +344,80 @@ export function ClasseDetailPage() {
           </tbody>
         </table>
       </div>
+
+      {enEdition && (
+        <ModaleFormulaire
+          titre="Modifier le créneau"
+          libelleAction="Enregistrer"
+          onFermer={() => setEnEdition(null)}
+          onValider={async () => {
+            await creneauApi.update(enEdition.id, {
+              matiereId: enEdition.matiereId,
+              jourSemaine: enEdition.jourSemaine,
+              heureDebut: enEdition.heureDebut,
+              heureFin: enEdition.heureFin,
+            });
+            await chargerCreneaux();
+          }}
+        >
+          <div className="form-row">
+            <label htmlFor="edition-matiereId">Matière</label>
+            <select
+              id="edition-matiereId"
+              value={enEdition.matiereId}
+              onChange={(e) =>
+                setEnEdition({ ...enEdition, matiereId: e.target.value })
+              }
+            >
+              {matieres.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.nom}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="form-row">
+            <label htmlFor="edition-jourSemaine">Jour</label>
+            <select
+              id="edition-jourSemaine"
+              value={enEdition.jourSemaine}
+              onChange={(e) =>
+                setEnEdition({ ...enEdition, jourSemaine: e.target.value as JourSemaine })
+              }
+            >
+              {JOURS.map((j) => (
+                <option key={j} value={j}>
+                  {j}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="form-row">
+            <label htmlFor="edition-heureDebut">Début</label>
+            <input
+              id="edition-heureDebut"
+              type="time"
+              value={enEdition.heureDebut}
+              onChange={(e) => setEnEdition({ ...enEdition, heureDebut: e.target.value })}
+              required
+            />
+          </div>
+          <div className="form-row">
+            <label htmlFor="edition-heureFin">Fin</label>
+            <input
+              id="edition-heureFin"
+              type="time"
+              value={enEdition.heureFin}
+              onChange={(e) => setEnEdition({ ...enEdition, heureFin: e.target.value })}
+              required
+            />
+          </div>
+          <p className="hint-text">
+            La modification s'applique aussi aux appels déjà faits sur ce créneau, y
+            compris au calcul des heures d'absence.
+          </p>
+        </ModaleFormulaire>
+      )}
     </div>
   );
 }

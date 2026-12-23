@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Parent } from '../entity/parent.entity';
 import { EleveParent } from '../entity/eleve-parent.entity';
+import { User } from '../../auth/entity/user.entity';
 
 @Injectable()
 export class ParentRepository {
@@ -59,5 +60,26 @@ export class ParentRepository {
       where: { parentId, eleveId },
     });
     return count > 0;
+  }
+
+  /** Met à jour le parent et l'email technique de son compte (dérivé du téléphone). */
+  async update(
+    parent: Parent,
+    data: Partial<Parent>,
+    emailCompte: string,
+  ): Promise<void> {
+    await this.repo.manager.transaction(async (manager) => {
+      await manager.update(Parent, parent.id, data);
+      await manager.update(User, parent.userId, { email: emailCompte });
+    });
+  }
+
+  /** Supprime le parent, ses liens avec ses enfants et son compte de connexion. */
+  async remove(parent: Parent): Promise<void> {
+    await this.repo.manager.transaction(async (manager) => {
+      await manager.delete(EleveParent, { parentId: parent.id });
+      await manager.delete(Parent, parent.id);
+      await manager.delete(User, parent.userId);
+    });
   }
 }

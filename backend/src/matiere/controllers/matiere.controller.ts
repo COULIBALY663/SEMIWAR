@@ -1,6 +1,16 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { MatiereService } from '../service/matiere.service';
 import { CreateMatiereDto } from '../dto/create-matiere.dto';
+import { UpdateMatiereDto } from '../dto/update-matiere.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -25,5 +35,17 @@ export class MatiereController {
   @Post()
   create(@Body() dto: CreateMatiereDto) {
     return this.matiereService.create(dto);
+  }
+
+  @Roles(Role.ADMIN)
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() dto: UpdateMatiereDto) {
+    return this.matiereService.update(id, dto);
+  }
+
+  @Roles(Role.ADMIN)
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.matiereService.remove(id);
   }
 }

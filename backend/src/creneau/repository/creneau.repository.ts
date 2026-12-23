@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Creneau } from '../entity/creneau.entity';
+import { Appel } from '../../appel/entity/appel.entity';
 
 @Injectable()
 export class CreneauRepository {
@@ -27,5 +28,17 @@ export class CreneauRepository {
   create(data: Partial<Creneau>): Promise<Creneau> {
     const creneau = this.repo.create(data);
     return this.repo.save(creneau);
+  }
+
+  async update(id: string, data: Partial<Creneau>): Promise<void> {
+    await this.repo.update(id, data);
+  }
+
+  compterAppels(creneauId: string): Promise<number> {
+    return this.repo.manager.countBy(Appel, { creneauId });
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.repo.delete(id);
   }
 }

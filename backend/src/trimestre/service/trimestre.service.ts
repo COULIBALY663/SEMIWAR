@@ -1,6 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { TrimestreRepository } from '../repository/trimestre.repository';
 import { CreateTrimestreDto } from '../dto/create-trimestre.dto';
+import { UpdateTrimestreDto } from '../dto/update-trimestre.dto';
 
 @Injectable()
 export class TrimestreService {
@@ -27,7 +32,36 @@ export class TrimestreService {
     return trimestre;
   }
 
-  create(dto: CreateTrimestreDto) {
+  async create(dto: CreateTrimestreDto) {
+    this.verifierDates(dto.dateDebut, dto.dateFin);
     return this.trimestreRepository.create(dto);
+  }
+
+  async update(id: string, dto: UpdateTrimestreDto) {
+    const trimestre = await this.findOneOrFail(id);
+    trimestre.nom = dto.nom ?? trimestre.nom;
+    trimestre.dateDebut = dto.dateDebut ?? trimestre.dateDebut;
+    trimestre.dateFin = dto.dateFin ?? trimestre.dateFin;
+    this.verifierDates(trimestre.dateDebut, trimestre.dateFin);
+    return this.trimestreRepository.save(trimestre);
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.findOneOrFail(id);
+    const signalements = await this.trimestreRepository.compterSignalements(id);
+    if (signalements) {
+      throw new BadRequestException(
+        `Impossible de supprimer ce trimestre : ${signalements} signalement(s) y sont rattachés`,
+      );
+    }
+    await this.trimestreRepository.remove(id);
+  }
+
+  private verifierDates(debut: string, fin: string): void {
+    if (fin <= debut) {
+      throw new BadRequestException(
+        'La date de fin doit être après la date de début',
+      );
+    }
   }
 }

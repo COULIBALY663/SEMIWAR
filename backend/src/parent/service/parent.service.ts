@@ -7,6 +7,7 @@ import {
 import { randomBytes } from 'node:crypto';
 import { ParentRepository } from '../repository/parent.repository';
 import { CreateParentDto } from '../dto/create-parent.dto';
+import { UpdateParentDto } from '../dto/update-parent.dto';
 import { InscrireEleveDto } from '../dto/inscrire-eleve.dto';
 import { ImporterElevesDto, ResultatImportLigne } from '../dto/importer-eleves.dto';
 import { AuthService } from '../../auth/service/auth.service';
@@ -43,8 +44,12 @@ export class ParentService {
     return parent;
   }
 
+  private emailTechnique(telephone: string): string {
+    return `parent-${telephone.replace(/[^a-z0-9]+/gi, '-')}@parents.internal`;
+  }
+
   async create(dto: CreateParentDto): Promise<Parent> {
-    const emailTechnique = `parent-${dto.telephone.replace(/[^a-z0-9]+/gi, '-')}@parents.internal`;
+    const emailTechnique = this.emailTechnique(dto.telephone);
     const motDePasseTechnique = randomBytes(24).toString('hex');
     const user = await this.authService.createAccount(
       emailTechnique,
@@ -57,6 +62,36 @@ export class ParentService {
       prenom: dto.prenom,
       telephone: dto.telephone,
     });
+  }
+
+  async update(id: string, dto: UpdateParentDto): Promise<Parent> {
+    const parent = await this.findOneOrFail(id);
+    const telephone = dto.telephone ?? parent.telephone;
+    const email = this.emailTechnique(telephone);
+    if (telephone !== parent.telephone) {
+      const homonyme = await this.parentRepository.findByTelephone(telephone);
+      if (
+        homonyme ||
+        (await this.authService.emailPrisParUnAutre(email, parent.userId))
+      ) {
+        throw new BadRequestException('Ce téléphone est déjà utilisé');
+      }
+    }
+    await this.parentRepository.update(
+      parent,
+      {
+        nom: dto.nom ?? parent.nom,
+        prenom: dto.prenom ?? parent.prenom,
+        telephone,
+      },
+      email,
+    );
+    return this.findOneOrFail(id);
+  }
+
+  async remove(id: string): Promise<void> {
+    const parent = await this.findOneOrFail(id);
+    await this.parentRepository.remove(parent);
   }
 
   /** Connexion parent : téléphone + nom de famille, sans mot de passe. */

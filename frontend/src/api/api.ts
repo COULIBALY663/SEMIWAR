@@ -53,6 +53,9 @@ export const classeApi = {
     apiClient.get<Classe>(`/classes/${id}`).then((r) => r.data),
   create: (data: { niveau: NiveauClasse; filiere: string }) =>
     apiClient.post<Classe>('/classes', data).then((r) => r.data),
+  update: (id: string, data: { niveau: NiveauClasse; filiere: string }) =>
+    apiClient.patch<Classe>(`/classes/${id}`, data).then((r) => r.data),
+  remove: (id: string) => apiClient.delete(`/classes/${id}`).then(() => undefined),
   affecterResponsable: (
     id: string,
     data: { eleveId: string; poste: 'CHEF' | 'SOUS_CHEF' },
@@ -104,6 +107,9 @@ export const eleveApi = {
     classeId: string;
     parent?: { nom: string; prenom: string; telephone: string };
   }) => apiClient.post<Eleve>('/eleves/inscription', data).then((r) => r.data),
+  update: (id: string, data: Pick<Eleve, 'nom' | 'prenom' | 'matricule' | 'dateNaissance' | 'classeId'>) =>
+    apiClient.patch<Eleve>(`/eleves/${id}`, data).then((r) => r.data),
+  remove: (id: string) => apiClient.delete(`/eleves/${id}`).then(() => undefined),
   reinitialiserMotDePasse: (id: string) =>
     apiClient
       .post<{ motDePasse: string }>(`/eleves/${id}/reinitialiser-mot-de-passe`)
@@ -115,6 +121,9 @@ export const parentApi = {
   findAll: () => apiClient.get<Parent[]>('/parents').then((r) => r.data),
   create: (data: { nom: string; prenom: string; telephone: string }) =>
     apiClient.post<Parent>('/parents', data).then((r) => r.data),
+  update: (id: string, data: Pick<Parent, 'nom' | 'prenom' | 'telephone'>) =>
+    apiClient.patch<Parent>(`/parents/${id}`, data).then((r) => r.data),
+  remove: (id: string) => apiClient.delete(`/parents/${id}`).then(() => undefined),
   lierEnfant: (parentId: string, eleveId: string) =>
     apiClient
       .post(`/parents/${parentId}/enfants`, { eleveId })
@@ -127,6 +136,9 @@ export const matiereApi = {
   findAll: () => apiClient.get<Matiere[]>('/matieres').then((r) => r.data),
   create: (nom: string) =>
     apiClient.post<Matiere>('/matieres', { nom }).then((r) => r.data),
+  update: (id: string, data: { nom: string }) =>
+    apiClient.patch<Matiere>(`/matieres/${id}`, data).then((r) => r.data),
+  remove: (id: string) => apiClient.delete(`/matieres/${id}`).then(() => undefined),
 };
 
 export const creneauApi = {
@@ -141,6 +153,9 @@ export const creneauApi = {
     heureDebut: string;
     heureFin: string;
   }) => apiClient.post<Creneau>('/creneaux', data).then((r) => r.data),
+  update: (id: string, data: Pick<Creneau, 'matiereId' | 'jourSemaine' | 'heureDebut' | 'heureFin'>) =>
+    apiClient.patch<Creneau>(`/creneaux/${id}`, data).then((r) => r.data),
+  remove: (id: string) => apiClient.delete(`/creneaux/${id}`).then(() => undefined),
 };
 
 export const appelApi = {
@@ -184,6 +199,9 @@ export const trimestreApi = {
     apiClient.get<Trimestre>('/trimestres/en-cours').then((r) => r.data),
   create: (data: { nom: string; dateDebut: string; dateFin: string }) =>
     apiClient.post<Trimestre>('/trimestres', data).then((r) => r.data),
+  update: (id: string, data: Pick<Trimestre, 'nom' | 'dateDebut' | 'dateFin'>) =>
+    apiClient.patch<Trimestre>(`/trimestres/${id}`, data).then((r) => r.data),
+  remove: (id: string) => apiClient.delete(`/trimestres/${id}`).then(() => undefined),
 };
 
 export const statistiqueApi = {

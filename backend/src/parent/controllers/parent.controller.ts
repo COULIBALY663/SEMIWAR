@@ -1,13 +1,16 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
+  Patch,
   Post,
   UseGuards,
 } from '@nestjs/common';
 import { ParentService } from '../service/parent.service';
 import { CreateParentDto } from '../dto/create-parent.dto';
+import { UpdateParentDto } from '../dto/update-parent.dto';
 import { LierEnfantDto } from '../dto/lier-enfant.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
@@ -56,5 +59,17 @@ export class ParentController {
   @Get(':id/enfants')
   enfants(@Param('id') id: string) {
     return this.parentService.findEnfants(id);
+  }
+
+  @Roles(Role.ADMIN)
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() dto: UpdateParentDto) {
+    return this.parentService.update(id, dto);
+  }
+
+  @Roles(Role.ADMIN)
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.parentService.remove(id);
   }
 }
