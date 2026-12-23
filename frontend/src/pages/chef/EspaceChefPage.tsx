@@ -269,7 +269,7 @@ export function EspaceChefPage() {
               </button>
               {appel.statut === 'EN_COURS' && (
                 <button className="btn" onClick={valider}>
-                  Valider l'appel (capture la position)
+                  Valider l'appel (avec ma localisation)
                 </button>
               )}
             </div>

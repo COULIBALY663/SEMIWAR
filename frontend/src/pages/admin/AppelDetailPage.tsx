@@ -33,10 +33,24 @@ export function AppelDetailPage() {
       </p>
       <h1>Appel du {appel.date}</h1>
       <p>
-        Statut : <StatutBadge statut={appel.statut} /> — Position capturée :{' '}
-        {appel.positionLat && appel.positionLng
-          ? `${appel.positionLat.toFixed(5)}, ${appel.positionLng.toFixed(5)}`
-          : 'non disponible'}
+        Statut : <StatutBadge statut={appel.statut} /> — Position du chef à la
+        validation :{' '}
+        {appel.positionLat !== null && appel.positionLng !== null ? (
+          <>
+            {appel.positionLat.toFixed(5)}, {appel.positionLng.toFixed(5)}
+            {appel.positionPrecision !== null &&
+              ` (à ${Math.round(appel.positionPrecision)} m près)`}{' '}
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${appel.positionLat},${appel.positionLng}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Voir sur la carte
+            </a>
+          </>
+        ) : (
+          'non disponible'
+        )}
       </p>
 
       <div className="card">
