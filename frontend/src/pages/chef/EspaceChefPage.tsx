@@ -247,7 +247,7 @@ export function EspaceChefPage() {
               {appel.presences.map((p) => (
                 <tr key={p.id}>
                   <td>
-                    {p.eleve?.prenom} {p.eleve?.nom}
+                    {p.eleve?.nom} {p.eleve?.prenom}
                   </td>
                   <td>
                     <input
