@@ -5,7 +5,7 @@ export interface AuthUser {
   email: string;
   role: Role;
   /** Façon dont une session élève a été ouverte. */
-  acces?: 'ELEVE' | 'PARENT' | 'CHEF';
+  acces?: 'ELEVE' | 'CHEF';
 }
 
 export interface Administrateur {
@@ -56,6 +56,8 @@ export interface Parent {
   nom: string;
   prenom: string;
   telephone: string;
+  /** false tant que le parent n'a pas choisi son code à 4 chiffres. */
+  codeDefini: boolean;
   enfants?: Eleve[];
 }
 

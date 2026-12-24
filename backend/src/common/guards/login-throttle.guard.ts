@@ -14,16 +14,19 @@ interface Tentatives {
 }
 
 const FENETRE_MS = 60_000;
-const FENETRE_CHEF_MS = 15 * 60_000;
+const FENETRE_CODE_MS = 15 * 60_000;
 const MAX_TENTATIVES = 5;
+const ROUTES_PARENT = ['verifierParent', 'premiereConnexionParent', 'loginParent'];
+const ROUTES_CODE = ['loginChef', 'premiereConnexionParent', 'loginParent'];
 
 /**
  * Anti-bruteforce minimal pour les routes de connexion : au-delà de
  * MAX_TENTATIVES sur une fenêtre glissante de FENETRE_MS pour un même
  * couple (IP, identifiant présenté), renvoie 429.
  *
- * Le code du chef n'a que 4 chiffres : ses essais sont comptés par matricule,
- * quelle que soit l'IP, sur une fenêtre plus longue.
+ * Les codes du chef et du parent n'ont que 4 chiffres : leurs essais sont
+ * comptés par matricule ou téléphone, quelle que soit l'IP, sur une fenêtre
+ * plus longue.
  *
  * Stockage en mémoire du process : suffisant en mono-instance ; prévoir un
  * store partagé (Redis) avant tout scale-out horizontal.
@@ -41,15 +44,15 @@ export class LoginThrottleGuard implements CanActivate {
     const identifiant = (
       route === 'login'
         ? String(body.email ?? '')
-        : route === 'loginParent'
+        : ROUTES_PARENT.includes(route)
           ? normaliserTelephone(String(body.telephone ?? ''))
           : String(body.matricule ?? '')
     ).toLowerCase();
-    const estChef = route === 'loginChef';
-    const cle = estChef
+    const parCode = ROUTES_CODE.includes(route);
+    const cle = parCode
       ? `${route}:${identifiant}`
       : `${route}:${request.ip}:${identifiant}`;
-    const fenetre = estChef ? FENETRE_CHEF_MS : FENETRE_MS;
+    const fenetre = parCode ? FENETRE_CODE_MS : FENETRE_MS;
 
     this.purgerEntreesExpirees();
 

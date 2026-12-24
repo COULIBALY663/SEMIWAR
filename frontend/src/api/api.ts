@@ -30,12 +30,25 @@ export const authApi = {
         matricule,
       })
       .then((r) => r.data),
-  /** Suivi d'un enfant par son parent, avec le matricule de l'enfant. */
-  loginSuiviParent: (matricule: string) =>
+  /** Indique si le parent doit choisir son code ou le saisir. */
+  verifierParent: (telephone: string, nom: string) =>
     apiClient
-      .post<{ accessToken: string; user: AuthUser }>('/auth/login/suivi-parent', {
-        matricule,
+      .post<{ codeDefini: boolean }>('/auth/login/parent/verification', {
+        telephone,
+        nom,
       })
+      .then((r) => r.data),
+  loginParent: (
+    data: { telephone: string; nom: string; code: string },
+    premiereConnexion: boolean,
+  ) =>
+    apiClient
+      .post<{ accessToken: string; user: AuthUser }>(
+        premiereConnexion
+          ? '/auth/login/parent/premiere-connexion'
+          : '/auth/login/parent',
+        data,
+      )
       .then((r) => r.data),
   loginChef: (matricule: string, password: string) =>
     apiClient
@@ -138,6 +151,8 @@ export const parentApi = {
   update: (id: string, data: Pick<Parent, 'nom' | 'prenom' | 'telephone'>) =>
     apiClient.patch<Parent>(`/parents/${id}`, data).then((r) => r.data),
   remove: (id: string) => apiClient.delete(`/parents/${id}`).then(() => undefined),
+  reinitialiserCode: (id: string) =>
+    apiClient.post(`/parents/${id}/reinitialiser-code`).then(() => undefined),
   lierEnfant: (parentId: string, eleveId: string) =>
     apiClient
       .post(`/parents/${parentId}/enfants`, { eleveId })

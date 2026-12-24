@@ -8,6 +8,7 @@ export function ParentsPage() {
   const [parents, setParents] = useState<Parent[]>([]);
   const [enfantsParParent, setEnfantsParParent] = useState<Record<string, Eleve[]>>({});
   const [enEdition, setEnEdition] = useState<Parent | null>(null);
+  const [codeAReinitialiser, setCodeAReinitialiser] = useState<Parent | null>(null);
 
   const charger = async () => {
     const liste = await parentApi.findAll();
@@ -35,6 +36,7 @@ export function ParentsPage() {
               <th>Nom</th>
               <th>Téléphone</th>
               <th>Enfants</th>
+              <th>Code</th>
               <th></th>
             </tr>
           </thead>
@@ -49,6 +51,19 @@ export function ParentsPage() {
                   {(enfantsParParent[p.id] ?? []).length > 0
                     ? enfantsParParent[p.id].map((e) => `${e.prenom} ${e.nom}`).join(', ')
                     : '—'}
+                </td>
+                <td>
+                  {p.codeDefini ? (
+                    <button
+                      className="btn secondary petit"
+                      type="button"
+                      onClick={() => setCodeAReinitialiser(p)}
+                    >
+                      Réinitialiser
+                    </button>
+                  ) : (
+                    'Pas encore choisi'
+                  )}
                 </td>
                 <td>
                   <ActionsLigne
@@ -70,6 +85,26 @@ export function ParentsPage() {
           </tbody>
         </table>
       </div>
+
+      {codeAReinitialiser && (
+        <ModaleFormulaire
+          titre="Réinitialiser le code"
+          libelleAction="Réinitialiser"
+          onFermer={() => setCodeAReinitialiser(null)}
+          onValider={async () => {
+            await parentApi.reinitialiserCode(codeAReinitialiser.id);
+            await charger();
+          }}
+        >
+          <p>
+            Le code actuel de{' '}
+            <strong>
+              {codeAReinitialiser.prenom} {codeAReinitialiser.nom}
+            </strong>{' '}
+            ne fonctionnera plus. Un nouveau code sera choisi à la prochaine connexion.
+          </p>
+        </ModaleFormulaire>
+      )}
 
       {enEdition && (
         <ModaleFormulaire

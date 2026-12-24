@@ -18,7 +18,10 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<void>;
   loginEleve: (matricule: string) => Promise<void>;
   loginChef: (matricule: string, password: string) => Promise<void>;
-  loginSuiviParent: (matricule: string) => Promise<void>;
+  loginParent: (
+    data: { telephone: string; nom: string; code: string },
+    premiereConnexion: boolean,
+  ) => Promise<void>;
   logout: () => void;
   refreshProfile: () => Promise<void>;
 }
@@ -89,9 +92,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await appliquerConnexion(authUser, accessToken);
   };
 
-  const loginSuiviParent = async (matricule: string) => {
-    const { accessToken, user: authUser } = await authApi.loginSuiviParent(
-      matricule,
+  const loginParent: AuthContextValue['loginParent'] = async (
+    data,
+    premiereConnexion,
+  ) => {
+    const { accessToken, user: authUser } = await authApi.loginParent(
+      data,
+      premiereConnexion,
     );
     await appliquerConnexion(authUser, accessToken);
   };
@@ -127,7 +134,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         loginEleve,
         loginChef,
-        loginSuiviParent,
+        loginParent,
         logout,
         refreshProfile,
       }}

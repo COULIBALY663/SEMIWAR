@@ -97,16 +97,58 @@ export class ParentService {
     await this.parentRepository.remove(parent);
   }
 
-  /** Connexion parent : téléphone + nom de famille, sans mot de passe. */
-  async login(telephone: string, nom: string) {
+  /**
+   * Retrouve un parent par téléphone + nom de famille. Le nom seul ne suffit
+   * pas : plusieurs familles portent le même.
+   */
+  async identifier(telephone: string, nom: string): Promise<Parent> {
     const parents = await this.parentRepository.findByTelephone(telephone);
     const parent = parents.find(
-      (p) => p.nom.trim().toLowerCase() === nom.trim().toLowerCase(),
+      (p) => this.nomComparable(p.nom) === this.nomComparable(nom),
     );
     if (!parent) {
       throw new UnauthorizedException('Identifiants invalides');
     }
-    return this.authService.issueTokenForUserId(parent.userId);
+    return parent;
+  }
+
+  /** « Koné », « KONE » et « kone » désignent le même nom. */
+  private nomComparable(nom: string): string {
+    return nom
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .replace(/\s+/g, ' ')
+      .toLowerCase();
+  }
+
+  /** Première connexion : le parent choisit son code à 4 chiffres. */
+  async premiereConnexion(telephone: string, nom: string, code: string) {
+    const parent = await this.identifier(telephone, nom);
+    const hash = await this.authService.hashPassword(code);
+    if (!(await this.parentRepository.definirCode(parent, hash))) {
+      throw new BadRequestException(
+        'Un code existe déjà pour ce compte : connectez-vous avec ce code',
+      );
+    }
+    return this.authService.loginAvecMotDePasse(parent.userId, code);
+  }
+
+  /** Connexions suivantes : téléphone + nom de famille + code. */
+  async login(telephone: string, nom: string, code: string) {
+    const parent = await this.identifier(telephone, nom);
+    if (!parent.codeDefini) {
+      throw new BadRequestException(
+        "Vous n'avez pas encore choisi votre code à 4 chiffres",
+      );
+    }
+    return this.authService.loginAvecMotDePasse(parent.userId, code);
+  }
+
+  /** Réservé à l'administrateur, pour un parent qui a oublié son code. */
+  async reinitialiserCode(id: string): Promise<void> {
+    await this.findOneOrFail(id);
+    await this.parentRepository.reinitialiserCode(id);
   }
 
   async lierEnfant(parentId: string, eleveId: string) {

@@ -27,4 +27,8 @@ export class Parent {
 
   @Column({ unique: true })
   telephone: string;
+
+  /** false tant que le parent n'a pas choisi son code à 4 chiffres. */
+  @Column({ name: 'code_defini', default: false })
+  codeDefini: boolean;
 }

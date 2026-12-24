@@ -6,7 +6,7 @@ import { Role } from '../../common/enums/role.enum';
 import { User } from '../entity/user.entity';
 
 /** Façon dont une session élève a été ouverte ; seul CHEF exige un code. */
-export type AccesEleve = 'ELEVE' | 'PARENT' | 'CHEF';
+export type AccesEleve = 'ELEVE' | 'CHEF';
 
 export interface AuthenticatedUser {
   userId: string;
@@ -62,11 +62,16 @@ export class AuthService {
 
   /**
    * Connexion par mot de passe pour un compte déjà résolu autrement qu'un
-   * email (ex: chef/sous-chef de classe via leur matricule).
+   * email (ex: chef/sous-chef de classe via leur matricule, parent via son
+   * téléphone et son nom).
    */
-  async loginAvecMotDePasse(userId: string, password: string) {
+  async loginAvecMotDePasse(
+    userId: string,
+    password: string,
+    acces?: AccesEleve,
+  ) {
     const user = await this.userRepository.findById(userId);
-    return this.authentifierParMotDePasse(user, password, 'CHEF');
+    return this.authentifierParMotDePasse(user, password, acces);
   }
 
   private async authentifierParMotDePasse(
@@ -101,7 +106,7 @@ export class AuthService {
 
   /**
    * Émet un token pour un compte identifié autrement que par mot de passe
-   * (ex: élève via matricule, parent via téléphone+nom).
+   * (ex: élève via matricule).
    */
   async issueTokenForUserId(userId: string, acces?: AccesEleve) {
     const user = await this.userRepository.findById(userId);

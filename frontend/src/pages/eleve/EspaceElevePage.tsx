@@ -5,7 +5,7 @@ import { EmploiDuTempsClasse } from '../../components/EmploiDuTemps';
 import type { StatistiqueEleve, Trimestre } from '../../types';
 
 export function EspaceElevePage() {
-  const { user, eleveProfile } = useAuth();
+  const { eleveProfile } = useAuth();
   const [trimestres, setTrimestres] = useState<Trimestre[]>([]);
   const [trimestreId, setTrimestreId] = useState('');
   const [stats, setStats] = useState<StatistiqueEleve | null>(null);
@@ -29,7 +29,7 @@ export function EspaceElevePage() {
   return (
     <div>
       <h1>
-        {user?.acces === 'PARENT' ? 'Assiduité de mon enfant' : 'Mon assiduité'} — {eleveProfile.prenom} {eleveProfile.nom} ({eleveProfile.classe?.nom})
+        Mon assiduité — {eleveProfile.prenom} {eleveProfile.nom} ({eleveProfile.classe?.nom})
       </h1>
       <div className="card form-row">
         <label>Trimestre</label>

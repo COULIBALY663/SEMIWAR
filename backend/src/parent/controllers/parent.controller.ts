@@ -62,6 +62,12 @@ export class ParentController {
   }
 
   @Roles(Role.ADMIN)
+  @Post(':id/reinitialiser-code')
+  reinitialiserCode(@Param('id') id: string) {
+    return this.parentService.reinitialiserCode(id);
+  }
+
+  @Roles(Role.ADMIN)
   @Patch(':id')
   update(@Param('id') id: string, @Body() dto: UpdateParentDto) {
     return this.parentService.update(id, dto);

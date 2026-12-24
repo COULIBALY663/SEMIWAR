@@ -71,15 +71,15 @@ export class EleveService {
   }
 
   /**
-   * Consultation par matricule seul, par l'élève ou son parent. Cette session
-   * ne permet pas de faire l'appel (voir SessionChefGuard).
+   * Consultation par l'élève avec son matricule seul. Cette session ne permet
+   * pas de faire l'appel (voir SessionChefGuard).
    */
-  async login(matricule: string, acces: 'ELEVE' | 'PARENT') {
+  async login(matricule: string) {
     const eleve = await this.eleveRepository.findByMatricule(matricule);
     if (!eleve) {
       throw new UnauthorizedException('Identifiants invalides');
     }
-    return this.authService.issueTokenForUserId(eleve.userId, acces);
+    return this.authService.issueTokenForUserId(eleve.userId, 'ELEVE');
   }
 
   /**
@@ -91,7 +91,7 @@ export class EleveService {
     if (!eleve) {
       throw new UnauthorizedException('Identifiants invalides');
     }
-    return this.authService.loginAvecMotDePasse(eleve.userId, password);
+    return this.authService.loginAvecMotDePasse(eleve.userId, password, 'CHEF');
   }
 
   /**
