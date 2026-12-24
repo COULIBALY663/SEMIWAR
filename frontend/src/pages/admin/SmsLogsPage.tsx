@@ -31,7 +31,7 @@ export function SmsLogsPage() {
           ? {
               ok: false,
               texte:
-                'Mode simulation : aucun SMS réel n’a été envoyé. Configurez un fournisseur (Orange ou Twilio) sur le serveur.',
+                'Mode simulation : aucun SMS réel n’a été envoyé. Configurez un fournisseur (Zavu, Orange ou Twilio) sur le serveur.',
             }
           : r.success
           ? { ok: true, texte: `SMS envoyé via ${r.fournisseur ?? 'le fournisseur'} (réf. ${r.providerRef})` }
@@ -52,7 +52,7 @@ export function SmsLogsPage() {
         <p className={config.reel ? 'hint-text' : 'error-message'}>
           {config.reel
             ? `Envoi réel activé — fournisseur : ${config.fournisseur}`
-            : 'Mode simulation : les SMS ne sont PAS envoyés aux parents. Configurez Orange ou Twilio sur le serveur.'}
+            : 'Mode simulation : les SMS ne sont PAS envoyés aux parents. Configurez Zavu, Orange ou Twilio sur le serveur.'}
         </p>
       )}
 
