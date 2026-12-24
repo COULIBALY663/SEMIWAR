@@ -15,14 +15,11 @@ import { ValiderAppelDto } from '../dto/valider-appel.dto';
 import { EleveService } from '../../eleve/service/eleve.service';
 import { ClasseService } from '../../classe/service/classe.service';
 import { CreneauService } from '../../creneau/service/creneau.service';
-import { ParentRepository } from '../../parent/repository/parent.repository';
-import { SmsService } from '../../sms/service/sms.service';
 import { SignalementService } from '../../signalement/service/signalement.service';
 import { AccesClasseService } from '../../common/acces-classe/acces-classe.service';
 import { AppelStatut } from '../../common/enums/appel-statut.enum';
 import { PresenceStatut } from '../../common/enums/presence-statut.enum';
 import { Appel } from '../entity/appel.entity';
-import { Presence } from '../../presence/entity/presence.entity';
 import type { AuthenticatedUser } from '../../auth/service/auth.service';
 
 const DUREE_VERROU_MINUTES = 10;
@@ -37,8 +34,6 @@ export class AppelService {
     private readonly eleveService: EleveService,
     private readonly classeService: ClasseService,
     private readonly creneauService: CreneauService,
-    private readonly parentRepository: ParentRepository,
-    private readonly smsService: SmsService,
     private readonly accesClasseService: AccesClasseService,
     private readonly signalementService: SignalementService,
   ) {}
@@ -162,24 +157,15 @@ export class AppelService {
       );
     }
 
-    // Pendant la fenêtre de grâce (appel déjà validé), un élève ajouté aux
-    // absents n'a pas encore été notifié à ses parents lors de valider() :
-    // il faut le faire ici, sans redoubler les élèves déjà notifiés.
-    const notifierNouveauxAbsents = appel.statut === AppelStatut.VALIDE;
     const absentsIds = new Set(dto.eleveIdsAbsents);
     const presencesAMettreAJour = appel.presences.filter(
       (p) => p.statut !== PresenceStatut.ABSENT_JUSTIFIE,
     );
-    const nouveauxAbsents: Presence[] = [];
     for (const presence of presencesAMettreAJour) {
-      const etaitAbsent = presence.statut === PresenceStatut.ABSENT;
       const estAbsent = absentsIds.has(presence.eleveId);
       presence.statut = estAbsent
         ? PresenceStatut.ABSENT
         : PresenceStatut.PRESENT;
-      if (notifierNouveauxAbsents && estAbsent && !etaitAbsent) {
-        nouveauxAbsents.push(presence);
-      }
     }
     await this.presenceRepository.saveMany(presencesAMettreAJour);
 
@@ -189,10 +175,6 @@ export class AppelService {
     // marquerAbsences() sur le même appel.
     appel.derniereModificationAt = new Date();
     await this.appelRepository.save(appel);
-
-    if (nouveauxAbsents.length > 0) {
-      void this.notifierParents(nouveauxAbsents, appel.date);
-    }
 
     return this.findOneOrFail(appelId);
   }
@@ -223,7 +205,8 @@ export class AppelService {
     const absents = appel.presences.filter(
       (p) => p.statut === PresenceStatut.ABSENT,
     );
-    void this.notifierParents(absents, appel.date);
+    // Les parents sont prévenus à la fin du délai de modification (voir
+    // NotificationAbsencesService).
     this.signalementService
       .verifierEleves(absents.map((p) => p.eleveId))
       .catch((err) =>
@@ -231,24 +214,5 @@ export class AppelService {
       );
 
     return this.findOneOrFail(appelId);
-  }
-
-  private async notifierParents(
-    presences: Presence[],
-    date: string,
-  ): Promise<void> {
-    for (const presence of presences) {
-      const parents = await this.parentRepository.findParentsByEleveId(
-        presence.eleveId,
-      );
-      for (const parent of parents) {
-        await this.smsService.notifierAbsence(
-          presence.id,
-          presence.eleve,
-          parent,
-          date,
-        );
-      }
-    }
   }
 }

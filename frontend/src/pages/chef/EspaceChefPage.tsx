@@ -165,7 +165,9 @@ export function EspaceChefPage() {
           });
           if (derniereRequete.current === seq) {
             appliquerAppel(valide);
-            setMessage('Appel validé. Les parents des absents ont été notifiés par SMS.');
+            setMessage(
+              'Appel validé. Vous avez 10 minutes pour le corriger ; ensuite, les parents des absents seront prévenus automatiquement par SMS.',
+            );
           }
         } catch (e) {
           if (derniereRequete.current === seq) {
@@ -232,7 +234,11 @@ export function EspaceChefPage() {
             Appel du {appel.date} — <StatutBadge statut={appel.statut} />
           </h3>
           {appel.statut === 'VALIDE' && !estVerrouille && (
-            <p>Modification encore possible pendant {secondesRestantes}s</p>
+            <p>
+              Modification encore possible pendant {Math.floor(secondesRestantes / 60)} min{' '}
+              {String(secondesRestantes % 60).padStart(2, '0')} s. Les SMS aux parents partiront
+              ensuite.
+            </p>
           )}
           {estVerrouille && <p>Appel verrouillé, seule l'administration peut le modifier.</p>}
 

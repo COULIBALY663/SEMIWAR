@@ -28,8 +28,8 @@ export class SmsService {
 
   async notifierAbsence(
     presenceId: string,
-    eleve: Eleve,
-    parent: Parent,
+    eleve: Pick<Eleve, 'nom' | 'prenom'>,
+    parent: Pick<Parent, 'id' | 'telephone'>,
     date: string,
   ): Promise<void> {
     const message = `SEWIMAR: Votre enfant ${eleve.prenom} ${eleve.nom} a été noté(e) ABSENT le ${date}. Contactez l'administration pour plus d'informations.`;
